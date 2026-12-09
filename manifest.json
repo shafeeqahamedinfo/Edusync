@@ -1,0 +1,23 @@
+{
+  "name": "EduSync Academic Portal",
+  "short_name": "EduSync",
+  "description": "Smart Academic Management, Timetable Alarms, and Attendance System",
+  "start_url": "/edu/",
+  "scope": "/edu/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/edu/assets/images/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/edu/assets/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }       
+  ]
+}

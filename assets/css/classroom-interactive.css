@@ -1,0 +1,1039 @@
+/**
+ * EduSync Advanced Interactive Classroom Stylesheet
+ * Fluid Screen-Size Responsive Engine: Desktop, Laptop, Tablet, Mobile, and Native Fullscreen.
+ */
+
+:root {
+    --stage-bg: #0b0f19;
+    --stage-surface: #111827;
+    --stage-border: rgba(255, 255, 255, 0.1);
+    --accent-glow: rgba(79, 70, 229, 0.4);
+    --wb-pen-black: #0f172a;
+    --wb-pen-indigo: #4f46e5;
+    --wb-pen-emerald: #10b981;
+    --wb-pen-amber: #f59e0b;
+    --wb-pen-rose: #f43f5e;
+    --wb-pen-cyan: #06b6d4;
+
+    /* Dynamic Stage Heights for Screen Proportions */
+    --stage-height: clamp(420px, 56vh, 620px);
+    --stage-radius: 14px;
+    --bottom-bar-height: 58px;
+}
+
+/* Fluid Layout & Container Safety */
+.classroom-container,
+#student-theatre-container,
+#presentation-theatre-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Classroom Top Telemetry Bar */
+.classroom-telemetry-bar {
+    background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+    color: #ffffff;
+    border-radius: var(--stage-radius);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.classroom-telemetry-bar h3,
+.classroom-telemetry-bar h4 {
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.pulse-beacon {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #ef4444;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    animation: pulseBeacon 1.8s infinite;
+}
+
+.pulse-beacon-success {
+    background-color: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+}
+
+@keyframes pulseBeacon {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* ==========================================================================
+   Presentation Theatre Stage
+   ========================================================================== */
+.classroom-theatre-stage {
+    position: relative;
+    background: var(--stage-bg);
+    border-radius: var(--stage-radius);
+    border: 1px solid var(--stage-border);
+    overflow: hidden;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto !important;
+    min-height: var(--stage-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.45);
+    transition: height 0.25s ease-out, border-radius 0.2s ease;
+    box-sizing: border-box;
+}
+
+.slide-display-wrapper {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding: clamp(0.75rem, 1.4vw, 1.25rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    background: radial-gradient(circle at 50% 30%, #1f2937 0%, #0b0f19 80%);
+    color: #f8fafc;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.slide-canvas-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.slide-card-heading {
+    font-size: clamp(1.25rem, 2.4vw, 2.1rem);
+    font-weight: 800;
+    line-height: 1.25;
+    background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.slide-card-body {
+    font-size: clamp(0.92rem, 1.1vw, 1.15rem);
+    line-height: 1.65;
+    color: #e2e8f0;
+    white-space: pre-line;
+    max-width: 900px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.slide-notes-card {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-top: 1rem;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   Real Presentation Slide Deck Stage & Smooth Scaling
+   ========================================================================== */
+.slide-deck-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+    height: clamp(340px, 48vh, 520px);
+    min-height: 300px;
+    background: #080c14;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-sizing: border-box;
+}
+
+body.live-classroom-lock-mode .slide-deck-wrapper {
+    height: clamp(380px, 60vh, 660px);
+}
+
+.slide-deck-stage {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative;
+    padding: 0.5rem;
+    overflow: hidden;
+    margin: 0 auto !important;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.slide-frame-container {
+    position: relative;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #ffffff;
+    transition: transform 0.25s ease-out;
+    box-sizing: border-box;
+}
+
+.slide-canvas-card {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    background: #ffffff;
+}
+
+/* Slide Transition Animations (Slide Move) */
+.slide-frame-container.slide-move-next {
+    animation: slideMoveInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.slide-frame-container.slide-move-prev {
+    animation: slideMoveInLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes slideMoveInRight {
+    0% {
+        opacity: 0.2;
+        transform: translateX(80px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes slideMoveInLeft {
+    0% {
+        opacity: 0.2;
+        transform: translateX(-80px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+.slide-render-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 30px;
+    padding: 0.6rem 1.4rem;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   Theatre Bottom Controls Bar
+   ========================================================================== */
+.theatre-bottom-bar {
+    flex: 0 0 auto;
+    background: rgba(15, 23, 42, 0.96);
+    border-top: 1px solid var(--stage-border);
+    padding: 0.65rem 1.15rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    z-index: 20;
+    min-height: var(--bottom-bar-height);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.theatre-bottom-bar > * {
+    min-width: 0;
+}
+
+.theatre-bottom-bar .btn-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+.theatre-bottom-bar .btn {
+    white-space: nowrap;
+}
+
+/* Whiteboard Controls Panel */
+.whiteboard-toolbox {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-radius: 10px;
+    padding: 0.35rem 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    z-index: 15;
+    flex-wrap: wrap;
+    max-width: calc(100% - 1rem);
+}
+
+.wb-color-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    flex: 0 0 auto;
+}
+
+.wb-color-dot:hover {
+    transform: scale(1.15);
+}
+
+.wb-color-dot.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px #4f46e5;
+}
+
+/* Floating Emoji Reactions */
+.floating-reaction-container {
+    position: absolute;
+    bottom: 65px;
+    right: 20px;
+    width: 110px;
+    height: 340px;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 25;
+}
+
+.floating-reaction-item {
+    position: absolute;
+    bottom: 0;
+    font-size: 2.2rem;
+    animation: floatReactionUp 2.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes floatReactionUp {
+    0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.5) rotate(0deg);
+    }
+    15% {
+        opacity: 1;
+        transform: translateY(-40px) scale(1.2) rotate(10deg);
+    }
+    80% {
+        opacity: 0.85;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-300px) scale(0.9) rotate(-15deg);
+    }
+}
+
+/* ==========================================================================
+   Side Tabbed Interactive Panels
+   ========================================================================== */
+.classroom-side-card {
+    border: none;
+    border-radius: var(--stage-radius);
+    background: #ffffff;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    height: clamp(500px, 70vh, 720px);
+    min-height: 460px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.classroom-nav-tabs {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.5rem 0.5rem 0;
+    gap: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+}
+
+.classroom-nav-tabs .nav-link {
+    border: none;
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.classroom-nav-tabs .nav-link.active {
+    color: #4f46e5;
+    background: #ffffff;
+    border-bottom: 2px solid #4f46e5;
+}
+
+.classroom-tab-content {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1rem;
+    min-height: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Question Feed Items */
+.question-item-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.85rem;
+    margin-bottom: 0.75rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.question-item-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.question-item-card.pinned {
+    background: #fdf2f8;
+    border-color: #fbcfe8;
+}
+
+.upvote-badge-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.upvote-badge-btn:hover, .upvote-badge-btn.voted {
+    background: #e0e7ff;
+    color: #4338ca;
+    border-color: #a5b4fc;
+}
+
+/* Chat Message Bubbles */
+.chat-message-bubble {
+    padding: 0.55rem 0.85rem;
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+    max-width: 88%;
+    font-size: 0.88rem;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.chat-faculty {
+    background: #eef2ff;
+    border-left: 3px solid #4f46e5;
+}
+
+.chat-student {
+    background: #f1f5f9;
+}
+
+/* Poll Option Bars */
+.poll-option-container {
+    position: relative;
+    border-radius: 8px;
+    background: #f1f5f9;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.6rem;
+    cursor: pointer;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    transition: border-color 0.15s ease;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.poll-option-container:hover {
+    border-color: #a5b4fc;
+}
+
+.poll-option-container.selected {
+    border-color: #4f46e5;
+    background: #eef2ff;
+}
+
+.poll-option-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    background: rgba(99, 102, 241, 0.2);
+    transition: width 0.4s ease;
+    z-index: 1;
+}
+
+.poll-option-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Slide Thumbnails Drawer */
+.thumbnails-drawer {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding: 0.6rem 0.75rem;
+    background: #0f172a;
+    border-top: 1px solid var(--stage-border);
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.thumb-card {
+    flex: 0 0 110px;
+    height: 72px;
+    border-radius: 8px;
+    background: #1e293b;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    color: #94a3b8;
+    font-size: 0.7rem;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.thumb-card:hover {
+    border-color: #818cf8;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+
+.thumb-card.active {
+    border-color: #6366f1;
+    background: #312e81;
+    color: #ffffff;
+    box-shadow: 0 0 0 2px #4f46e5, 0 8px 20px rgba(79, 70, 229, 0.4);
+    transform: scale(1.04);
+    z-index: 5;
+}
+
+.thumb-preview-canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #ffffff;
+}
+
+.thumb-fallback-text {
+    padding: 0.4rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.thumb-number-badge {
+    position: absolute;
+    bottom: 3px;
+    left: 4px;
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, monospace;
+    backdrop-filter: blur(4px);
+    z-index: 2;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.thumb-card.active .thumb-number-badge {
+    background: #4f46e5;
+    border-color: #818cf8;
+}
+
+/* WebRTC Video Screen */
+.screen-share-video {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #000000;
+}
+
+/* ==========================================================================
+   NATIVE FULLSCREEN THEATRE ENGINE (Ultra-Immersion on Any Screen Size)
+   Scoped to `.classroom-theatre-stage:fullscreen` (NOT `:fullscreen` on <html>)
+   so whole-page Student Lock Mode retains normal layout & modal z-index.
+   ========================================================================== */
+.classroom-theatre-stage:fullscreen,
+.classroom-theatre-stage:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    min-height: 100vh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #000000 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    z-index: 1040 !important;
+}
+
+.classroom-theatre-stage:fullscreen .slide-display-wrapper,
+.classroom-theatre-stage:-webkit-full-screen .slide-display-wrapper {
+    flex: 1 1 auto !important;
+    height: calc(100vh - 65px) !important;
+    max-height: calc(100vh - 65px) !important;
+    padding: 0.75rem 1rem !important;
+    background: #000000 !important;
+    overflow: hidden !important;
+}
+
+.classroom-theatre-stage:fullscreen .slide-deck-wrapper,
+.classroom-theatre-stage:-webkit-full-screen .slide-deck-wrapper {
+    height: 100% !important;
+    max-height: calc(100vh - 120px) !important;
+    min-height: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.classroom-theatre-stage:fullscreen .slide-frame-container,
+.classroom-theatre-stage:-webkit-full-screen .slide-frame-container {
+    max-height: calc(100vh - 130px) !important;
+    max-width: calc(100vw - 32px) !important;
+}
+
+.classroom-theatre-stage:fullscreen .slide-canvas-card,
+.classroom-theatre-stage:-webkit-full-screen .slide-canvas-card {
+    max-height: calc(100vh - 130px) !important;
+    max-width: calc(100vw - 32px) !important;
+    object-fit: contain !important;
+}
+
+.classroom-theatre-stage:fullscreen .theatre-bottom-bar,
+.classroom-theatre-stage:-webkit-full-screen .theatre-bottom-bar {
+    background: rgba(10, 15, 28, 0.96) !important;
+    backdrop-filter: blur(12px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    padding: 0.5rem 1.5rem !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE MEDIA QUERIES (Every Screen Size Handled Explicitly)
+   ========================================================================== */
+
+/* 1. Large Monitors & Desktops (>= 1400px) */
+@media (min-width: 1400px) {
+    :root {
+        --stage-height: clamp(500px, 60vh, 660px);
+    }
+}
+
+/* 2. Standard Laptops & Desktops (1200px - 1399px, e.g. 1366x768 screens) */
+@media (max-width: 1399.98px) {
+    :root {
+        --stage-height: clamp(400px, 52vh, 540px);
+    }
+
+    .slide-card-heading {
+        font-size: 1.85rem;
+    }
+}
+
+/* 3. Small Laptops & Split-Screen Windows (992px - 1199.98px) */
+@media (max-width: 1199.98px) {
+    :root {
+        --stage-height: clamp(380px, 48vh, 490px);
+    }
+
+    .classroom-telemetry-bar {
+        padding: 1rem 1.25rem !important;
+    }
+
+    .theatre-bottom-bar {
+        padding: 0.5rem 0.85rem;
+    }
+
+    .slide-card-heading {
+        font-size: 1.65rem;
+    }
+
+    .classroom-nav-tabs .nav-link {
+        font-size: 0.78rem;
+        padding: 0.45rem 0.6rem;
+    }
+}
+
+/* 4. Tablets & iPad Portrait (768px - 991.98px) - 1-Column Stacked View */
+@media (max-width: 991.98px) {
+    :root {
+        --stage-height: clamp(340px, 46vh, 460px);
+    }
+
+    .classroom-theatre-stage {
+        margin-bottom: 1.25rem;
+    }
+
+    .classroom-side-card {
+        height: 480px;
+        min-height: 400px;
+        max-height: 70vh;
+        margin-top: 0.5rem;
+    }
+
+    .slide-display-wrapper {
+        padding: 1rem;
+    }
+
+    .slide-deck-wrapper {
+        min-height: 280px;
+    }
+
+    .slide-card-heading {
+        font-size: 1.45rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .slide-card-body {
+        font-size: 1rem;
+    }
+
+    .theatre-bottom-bar {
+        justify-content: center;
+        gap: 0.5rem;
+    }
+}
+
+/* 5. Mobile Smartphones (<= 767.98px) */
+@media (max-width: 767.98px) {
+    :root {
+        --stage-height: auto;
+        --stage-radius: 10px;
+    }
+
+    .classroom-theatre-stage {
+        height: auto;
+        min-height: auto;
+        border-radius: var(--stage-radius);
+        margin-bottom: 1rem;
+    }
+
+    .slide-display-wrapper {
+        padding: 0.75rem 0.6rem !important;
+    }
+
+    .slide-deck-wrapper {
+        height: auto;
+        aspect-ratio: 16 / 9;
+        min-height: 230px;
+        max-height: 380px;
+        border-radius: 8px;
+    }
+
+    .slide-card-heading {
+        font-size: 1.25rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .slide-card-body {
+        font-size: 0.92rem;
+        line-height: 1.5;
+    }
+
+    .slide-notes-card {
+        padding: 0.65rem 0.85rem;
+        font-size: 0.85rem;
+    }
+
+    .theatre-bottom-bar {
+        padding: 0.5rem;
+        gap: 0.45rem;
+        justify-content: center;
+        align-items: stretch;
+    }
+
+    .theatre-bottom-bar .btn {
+        font-size: 0.78rem;
+        padding: 0.35rem 0.55rem;
+    }
+
+    .theatre-bottom-bar .btn-group {
+        width: 100%;
+        display: flex;
+    }
+
+    .theatre-bottom-bar .btn-group .btn {
+        flex: 1 1 auto;
+    }
+
+    .whiteboard-toolbox {
+        max-width: 100%;
+        padding: 0.3rem 0.5rem;
+        gap: 0.25rem;
+    }
+
+    .wb-color-dot {
+        width: 18px;
+        height: 18px;
+    }
+
+    .floating-reaction-container {
+        width: 80px;
+        height: 240px;
+        right: 10px;
+        bottom: 60px;
+    }
+
+    .floating-reaction-item {
+        font-size: 1.7rem;
+    }
+
+    .classroom-side-card {
+        height: 420px;
+        min-height: 360px;
+        max-height: 75vh;
+        border-radius: var(--stage-radius);
+    }
+
+    .classroom-nav-tabs .nav-link {
+        padding: 0.4rem 0.45rem;
+        font-size: 0.76rem;
+    }
+
+    .classroom-tab-content {
+        padding: 0.75rem;
+    }
+
+    .thumbnails-drawer {
+        padding: 0.4rem 0.5rem;
+        gap: 0.5rem;
+    }
+
+    .thumb-card {
+        flex: 0 0 88px;
+        height: 58px;
+    }
+
+    #classroom-chat-feed,
+    #student-questions-list {
+        max-height: 260px !important;
+    }
+}
+
+/* 6. Compact / Small Mobile Screens (<= 480px, e.g. 360px - 414px) */
+@media (max-width: 480px) {
+    .classroom-telemetry-bar {
+        padding: 0.75rem 0.6rem !important;
+        border-radius: 8px;
+    }
+
+    .classroom-telemetry-bar h3,
+    .classroom-telemetry-bar h4 {
+        font-size: 1.15rem;
+    }
+
+    .classroom-telemetry-bar .badge {
+        font-size: 0.68rem;
+        padding: 0.25rem 0.45rem;
+    }
+
+    .slide-deck-wrapper {
+        min-height: 200px;
+        max-height: 300px;
+    }
+
+    .slide-card-heading {
+        font-size: 1.15rem;
+    }
+
+    .theatre-bottom-bar > .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .thumbnails-drawer {
+        gap: 0.4rem;
+    }
+
+    .thumb-card {
+        flex: 0 0 76px;
+        height: 52px;
+    }
+
+    .floating-reaction-container {
+        width: 65px;
+        height: 200px;
+        right: 5px;
+        bottom: 55px;
+    }
+}
+
+/* 7. Short Height Displays / Landscape Mobile & Laptops (height <= 680px) */
+@media (max-height: 680px) and (min-width: 768px) {
+    :root {
+        --stage-height: clamp(340px, 60vh, 450px);
+    }
+
+    .classroom-telemetry-bar {
+        padding: 0.6rem 1rem !important;
+    }
+
+    .classroom-theatre-stage {
+        min-height: 340px;
+    }
+
+    .slide-deck-wrapper {
+        min-height: 260px;
+    }
+
+    .slide-display-wrapper {
+        padding: 0.65rem 1rem !important;
+    }
+
+    .classroom-side-card {
+        height: var(--stage-height);
+        min-height: 340px;
+    }
+
+    .theatre-bottom-bar {
+        padding: 0.4rem 0.75rem;
+        min-height: 48px;
+    }
+}
+
+/* ==========================================================================
+   8. Live Classroom Fullscreen Lock Mode & Touch-Friendly Controls
+   ========================================================================== */
+html:fullscreen,
+html:-webkit-full-screen {
+    background-color: #f8fafc !important;
+    overflow-y: auto !important;
+}
+
+body.live-classroom-lock-mode {
+    background-color: #f8fafc !important;
+    overflow-y: auto !important;
+}
+
+body.live-classroom-lock-mode .app-sidebar,
+body.live-classroom-lock-mode .app-header,
+body.live-classroom-lock-mode .app-main > footer {
+    display: none !important;
+}
+
+body.live-classroom-lock-mode .app-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+}
+
+body.live-classroom-lock-mode .content-body {
+    padding: clamp(0.6rem, 1.5vw, 1.25rem) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+body.live-classroom-lock-mode .modal {
+    z-index: 1095 !important;
+}
+
+body.live-classroom-lock-mode .modal-backdrop {
+    z-index: 1090 !important;
+}
+
+.fullscreen-gate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.touch-target-btn {
+    min-height: 38px;
+    touch-action: manipulation;
+}
+
+@media (max-width: 767.98px) {
+    .touch-target-btn {
+        min-height: 44px;
+    }
+}

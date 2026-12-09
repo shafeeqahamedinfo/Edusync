@@ -1,0 +1,554 @@
+/* ==========================================================================
+   EduSync Institutional Timetable (University Sheet Layout)
+   Faithful 1:1 replication of College / Departmental Time Table matrices
+   ========================================================================== */
+
+.institutional-sheet-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 16px;
+}
+
+.institutional-sheet {
+    background: #ffffff !important;
+    color: #000000 !important;
+    max-width: 990px;
+    min-width: 820px;
+    margin: 0 auto;
+    padding: 24px 34px 28px 34px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+    user-select: text;
+}
+
+.institutional-sheet * {
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+    box-sizing: border-box;
+}
+
+/* Document Header */
+.it-title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    color: #000000;
+}
+
+.it-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    color: #000000;
+    font-weight: bold;
+}
+
+.it-meta-left {
+    min-width: 170px;
+    text-align: left;
+}
+
+.it-meta-center {
+    text-align: center;
+    flex-grow: 1;
+}
+
+.it-meta-right {
+    min-width: 120px;
+    text-align: right;
+}
+
+/* Main Matrix Grid Table */
+.it-grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-bottom: 14px;
+    background: #ffffff;
+    border: 1.5px solid #000000;
+}
+
+.it-grid-table th,
+.it-grid-table td {
+    border: 1.5px solid #000000 !important;
+    text-align: center;
+    vertical-align: middle;
+    padding: 3px 2px;
+    color: #000000;
+}
+
+.it-grid-table th {
+    font-size: 11.5px;
+    font-weight: bold;
+    line-height: 1.25;
+    background-color: #ffffff;
+    height: 48px;
+}
+
+.it-grid-table td {
+    height: 52px;
+}
+
+/* Column Dimensions */
+.it-day-col {
+    width: 88px;
+    font-size: 13.5px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.it-time-col {
+    width: 84px;
+}
+
+/* Continuous Vertical Lunch Column */
+.it-lunch-col {
+    width: 44px;
+    background-color: #ffffff;
+    padding: 0 !important;
+    vertical-align: middle;
+    text-align: center;
+}
+
+.it-lunch-vertical {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    height: 100%;
+    min-height: 250px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #000000;
+}
+
+.it-lunch-vertical span {
+    display: block;
+    line-height: 1;
+}
+
+/* Cells & Typography */
+.it-cell {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.it-cell:hover {
+    background-color: #f1f5f9;
+}
+
+.it-cell.it-highlighted {
+    background-color: #fef08a !important;
+}
+
+.it-slot-code {
+    font-size: 14.5px;
+    font-weight: bold;
+    display: block;
+    line-height: 1.15;
+    color: #000000;
+}
+
+.it-slot-room {
+    font-size: 11px;
+    font-weight: normal;
+    display: block;
+    color: #000000;
+    margin-top: 1px;
+}
+
+.it-colspan-block .it-slot-code {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Sign-off / Place, Date & HOD */
+.it-signoff-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #000000;
+    line-height: 1.45;
+}
+
+.it-signoff-left {
+    text-align: left;
+}
+
+.it-signoff-right {
+    text-align: center;
+    min-width: 310px;
+}
+
+.it-signature-img {
+    height: 38px;
+    margin-bottom: 2px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Legend Course Table */
+.it-legend-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #000000;
+    background: #ffffff;
+    border: 1px solid #000000;
+}
+
+.it-legend-table td {
+    border: 1px solid #000000 !important;
+    padding: 3px 6px;
+    vertical-align: middle;
+    line-height: 1.35;
+}
+
+.it-legend-row {
+    transition: background-color 0.15s ease;
+    cursor: pointer;
+}
+
+.it-legend-row:hover,
+.it-legend-row.it-highlighted {
+    background-color: #fef08a !important;
+}
+
+.it-legend-slot {
+    width: 32px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.it-legend-dash {
+    width: 18px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.it-legend-code {
+    width: 110px;
+    font-weight: bold;
+    text-align: center;
+    font-size: 12px;
+}
+
+.it-legend-title {
+    text-align: left;
+    font-weight: normal;
+}
+
+/* ==========================================================================
+   Modern Interactive Timetable Weekly Grid & Card Styles
+   ========================================================================== */
+
+.timetable-grid-wrapper {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+
+.timetable-weekly-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 980px;
+}
+
+.timetable-weekly-table th {
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 14px 12px;
+    border-bottom: 2px solid #e2e8f0;
+    border-right: 1px solid #edf2f7;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.timetable-weekly-table th:last-child {
+    border-right: none;
+}
+
+.timetable-weekly-table td {
+    padding: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    border-right: 1px solid #f1f5f9;
+    vertical-align: top;
+    min-height: 110px;
+    background: #ffffff;
+    transition: background-color 0.2s ease;
+}
+
+.timetable-weekly-table td:last-child {
+    border-right: none;
+}
+
+.timetable-weekly-table tr:hover td {
+    background: #fafafa;
+}
+
+.period-header-col {
+    width: 130px;
+    background: #f8fafc !important;
+    font-weight: 600;
+    text-align: center;
+    vertical-align: middle !important;
+}
+
+.period-time-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    color: #64748b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: #e2e8f0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+}
+
+.lunch-break-row td {
+    background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 50%, #fffbeb 100%) !important;
+    text-align: center;
+    vertical-align: middle;
+    padding: 12px;
+    font-weight: 700;
+    color: #b45309;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    border-top: 2px dashed #fcd34d;
+    border-bottom: 2px dashed #fcd34d;
+}
+
+/* Timetable Entry Card inside Cell */
+.tt-slot-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #4f46e5;
+    border-radius: 8px;
+    padding: 10px 10px 8px 10px;
+    margin-bottom: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.tt-slot-card:last-child {
+    margin-bottom: 0;
+}
+
+.tt-slot-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px -2px rgba(79, 70, 229, 0.12);
+    border-color: #c7d2fe;
+}
+
+.tt-slot-card.status-cancelled {
+    border-left-color: #ef4444 !important;
+    background: #fef2f2;
+    opacity: 0.85;
+}
+
+.tt-slot-card.status-rescheduled {
+    border-left-color: #f59e0b !important;
+    background: #fffbeb;
+}
+
+.tt-slot-card.status-completed {
+    border-left-color: #10b981 !important;
+    background: #f0fdf4;
+}
+
+.tt-slot-card.is-live-now {
+    border-left-color: #10b981 !important;
+    box-shadow: 0 0 0 2px #10b981, 0 8px 20px rgba(16, 185, 129, 0.2) !important;
+    animation: liveGlow 2.5s infinite;
+}
+
+@keyframes liveGlow {
+    0% { box-shadow: 0 0 0 2px #10b981, 0 4px 12px rgba(16, 185, 129, 0.2); }
+    50% { box-shadow: 0 0 0 3px #10b981, 0 8px 24px rgba(16, 185, 129, 0.35); }
+    100% { box-shadow: 0 0 0 2px #10b981, 0 4px 12px rgba(16, 185, 129, 0.2); }
+}
+
+.tt-slot-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 3px;
+    line-height: 1.25;
+}
+
+.tt-slot-code {
+    font-size: 0.7rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #4f46e5;
+    font-weight: 600;
+}
+
+.tt-slot-meta {
+    font-size: 0.74rem;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.tt-slot-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed #f1f5f9;
+}
+
+/* Mobile & Card View for Timetable */
+.tt-mobile-card {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #4f46e5;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: all 0.2s ease;
+}
+
+.tt-mobile-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.tt-mobile-card.status-cancelled {
+    border-left-color: #ef4444;
+    background: #fff8f8;
+}
+
+.tt-mobile-card.status-rescheduled {
+    border-left-color: #f59e0b;
+    background: #fffdf5;
+}
+
+.tt-day-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.tt-day-pill.active {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+/* Conflict Notification Banner */
+.conflict-box {
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.conflict-box.has-conflict {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+}
+
+.conflict-box.no-conflict {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #16a34a;
+}
+
+
+/* Print View Mode Optimization */
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .sidebar,
+    .navbar,
+    .app-header,
+    .no-print,
+    .btn,
+    .nav-pills,
+    .alert,
+    nav,
+    .tab-pane:not(.active),
+    .tab-pane:not(.show),
+    .stat-card {
+        display: none !important;
+    }
+
+    .main-content,
+    .content-body,
+    .container-fluid {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .institutional-sheet-wrapper {
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+
+    .institutional-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 10px 15px !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    .it-grid-table th,
+    .it-grid-table td,
+    .it-legend-table td {
+        border-color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .it-cell:hover,
+    .it-legend-row:hover {
+        background: transparent !important;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 12mm 10mm;
+    }
+}

@@ -1,0 +1,273 @@
+/* EduSync Responsive Design & Mobile-First Breakpoints (320px to 1920px) */
+
+/* Global Overflow & Media Safety */
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.app-main,
+.content-body,
+.card,
+.card-custom,
+.row > * {
+    min-width: 0;
+}
+
+img, svg, video, canvas {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Weekly Timetable Matrix Grids: prevent column squishing & card overlap on mobile/tablet */
+.fac-grid-table,
+.student-grid-table,
+.tt-grid-table {
+    min-width: 980px;
+}
+
+.tt-grid-wrapper .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Visible Keyboard Focus */
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Desktop Collapsible Sidebar (>= 992px) */
+@media (min-width: 992px) {
+    .app-container.sidebar-collapsed .app-sidebar {
+        width: 76px;
+    }
+    .app-container.sidebar-collapsed .app-sidebar .brand-text,
+    .app-container.sidebar-collapsed .app-sidebar .nav-section-title,
+    .app-container.sidebar-collapsed .app-sidebar .nav-link span,
+    .app-container.sidebar-collapsed .app-sidebar .user-mini-info {
+        display: none;
+    }
+    .app-container.sidebar-collapsed .app-sidebar .sidebar-brand {
+        justify-content: center;
+        padding: 1.25rem 0.75rem;
+    }
+    .app-container.sidebar-collapsed .app-sidebar .nav-link {
+        justify-content: center;
+        padding: 0.75rem;
+    }
+    .app-container.sidebar-collapsed .app-sidebar .sidebar-footer {
+        justify-content: center;
+        padding: 0.75rem;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .app-container.sidebar-collapsed .app-main {
+        margin-left: 76px !important;
+        width: calc(100% - 76px) !important;
+        max-width: calc(100% - 76px) !important;
+    }
+}
+
+/* Tablet & Mobile Breakpoints (<= 991.98px) */
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        transform: translateX(-100%);
+        width: 280px;
+        max-width: 85vw;
+        box-shadow: 10px 0 30px rgba(15, 23, 42, 0.28);
+    }
+
+    .app-sidebar.show-sidebar {
+        transform: translateX(0);
+    }
+
+    .app-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .sidebar-toggle-btn {
+        display: inline-flex !important;
+    }
+
+    .content-body {
+        padding: 1.15rem 0.95rem;
+    }
+
+    .app-header {
+        padding: 0 0.95rem;
+    }
+
+    .presentation-controls-bar {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+    }
+
+    .presentation-controls-bar .btn-group {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Small Tablets & Mobile Phones (<= 767.98px) */
+@media (max-width: 767.98px) {
+    .stat-card {
+        padding: 1rem;
+    }
+
+    .stat-card .stat-value {
+        font-size: 1.5rem;
+    }
+
+    .card-custom {
+        padding: 1rem !important;
+        border-radius: 12px;
+    }
+
+    .dynamic-qr-box {
+        padding: 1.25rem 0.75rem;
+    }
+
+    .slide-content-card {
+        padding: 1.25rem 0.9rem;
+    }
+
+    .slide-content-card h2 {
+        font-size: 1.3rem;
+    }
+
+    .scanner-overlay-guide {
+        width: 180px;
+        height: 180px;
+    }
+
+    /* Controlled Horizontal Scroll for Data Tables */
+    .table-responsive {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+    }
+
+    .table-custom thead th,
+    .table thead th {
+        padding: 0.65rem 0.75rem;
+        font-size: 0.72rem;
+        white-space: nowrap;
+    }
+
+    .table-custom tbody td,
+    .table tbody td {
+        padding: 0.7rem 0.75rem;
+        font-size: 0.82rem;
+    }
+
+    .header-title p,
+    .header-breadcrumb {
+        display: none;
+    }
+
+    /* Prevent iOS Safari zoom on input focus */
+    input.form-control,
+    select.form-select,
+    textarea.form-control {
+        font-size: 16px;
+    }
+    input.form-control-sm,
+    select.form-select-sm {
+        font-size: 14px;
+        min-height: 36px;
+    }
+
+    .btn {
+        min-height: 36px;
+    }
+
+    .btn-sm {
+        min-height: 32px;
+    }
+
+    .btn-mobile-block {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    /* FullCalendar Mobile Toolbar */
+    .fc .fc-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+    .fc .fc-toolbar-chunk {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+    .fc .fc-toolbar-title {
+        font-size: 1.05rem;
+        text-align: center;
+    }
+
+    /* Modals fit small screens cleanly */
+    .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100vw - 1rem);
+    }
+    .modal-body {
+        padding: 1rem;
+    }
+}
+
+/* Extra Small Mobile Phones (320px - 430px) */
+@media (max-width: 430px) {
+    .content-body {
+        padding: 0.85rem 0.65rem;
+    }
+    .app-header {
+        height: 58px;
+        padding: 0 0.65rem;
+    }
+    .header-title h4 {
+        font-size: 0.95rem;
+        max-width: 170px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .nav-pills .nav-link {
+        font-size: 0.8rem;
+        padding: 0.45rem 0.75rem;
+    }
+}
+
+/* Mobile Sidebar Backdrop */
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 1015;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+.sidebar-backdrop.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

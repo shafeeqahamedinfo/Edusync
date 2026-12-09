@@ -1,0 +1,23 @@
+# Runtime user uploads & private evidence
+uploads/*
+!uploads/.htaccess
+storage/mentor_photos/*
+!storage/mentor_photos/.htaccess
+
+# Dependencies & mobile/desktop build/release artifacts
+node_modules/
+**/node_modules/
+**/build/
+**/dist/
+**/release/
+**/.gradle/
+*.exe
+*.apk
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.vscode/
+.idea/
