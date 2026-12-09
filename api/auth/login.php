@@ -5,6 +5,7 @@
  */
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../middleware/auth.php';
+require_once __DIR__ . '/../../services/StudentEarlyExitService.php';
 
 $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
 $identifier = trim($input['identifier'] ?? $input['username'] ?? '');
@@ -59,7 +60,18 @@ try {
             jsonResponse(false, 'Your account has been deactivated.', [], 403);
         }
 
+        $stuId = 0;
+        if ($user['role_name'] === 'Student') {
+            $stuIdStmt = $db->prepare("SELECT id FROM students WHERE user_id = ? LIMIT 1");
+            $stuIdStmt->execute([(int)$user['id']]);
+            $stuId = (int)$stuIdStmt->fetchColumn();
+        }
+
         loginUser($user);
+        if ($stuId > 0) {
+            $eeRes = StudentEarlyExitService::startLoginSession($stuId, session_id());
+            $_SESSION['student_login_session_id'] = $eeRes['login_session_id'];
+        }
         $roleName = $user['role_name'];
         $redirectUrl = "/edu/" . strtolower($roleName) . "/dashboard.php";
 

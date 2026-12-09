@@ -156,7 +156,7 @@ if ($timetableId > 0) {
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-2">
     <div>
         <h2 class="fw-bold mb-1">Enhanced Attendance Module</h2>
-        <p class="text-muted mb-0">Multi-factor security: Dynamic QR Codes, 6-Digit PINs, and GPS Geo-Fencing.</p>
+        <p class="text-muted mb-0">Multi-factor security: Dynamic QR Codes, 4-Digit PINs, and GPS Geo-Fencing.</p>
     </div>
     <div class="d-flex gap-2">
         <a href="/edu/faculty/attendance.php" class="btn btn-outline-secondary btn-sm">
@@ -310,7 +310,7 @@ if ($timetableId > 0) {
                                     <span class="p-2 bg-warning-subtle text-warning-emphasis rounded-circle"><i class="bi bi-key-fill fs-4"></i></span>
                                     <div>
                                         <div class="fw-bold text-dark">PIN Code Attendance</div>
-                                        <small class="text-muted">6-digit time-limited random PIN + GPS geofence</small>
+                                        <small class="text-muted">4-digit time-limited random PIN + GPS geofence</small>
                                     </div>
                                 </div>
                             </div>
@@ -474,10 +474,8 @@ if ($timetableId > 0) {
                     <i class="bi bi-shield-check me-1"></i>ATTENDANCE SESSION PIN
                 </div>
 
-                <!-- 6-Digit PIN Display -->
+                <!-- 4-Digit PIN Display -->
                 <div class="pin-digit-group" id="pin-display">
-                    <span class="pin-digit-box">-</span>
-                    <span class="pin-digit-box">-</span>
                     <span class="pin-digit-box">-</span>
                     <span class="pin-digit-box">-</span>
                     <span class="pin-digit-box">-</span>

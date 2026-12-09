@@ -14,15 +14,62 @@ $hodSecs  = $db->query("SELECT id, name FROM sections ORDER BY name")->fetchAll(
 $hodStaff = $db->query("SELECT id, name FROM faculty ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
 $hodSubs  = $db->query("SELECT id, subject_code, subject_name FROM subjects ORDER BY subject_code")->fetchAll(PDO::FETCH_ASSOC);
 $hodRooms = $db->query("SELECT id, COALESCE(classroom_name, room_number) AS name FROM classrooms ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
+$activeTab = trim((string)($_GET['tab'] ?? 'sessions'));
+if (!in_array($activeTab, ['sessions', 'audit', 'gps', 'decks'], true)) {
+    $activeTab = 'sessions';
+}
 ?>
 
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-2">
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-2">
     <div>
         <h2 class="fw-bold mb-1">Interactive Classroom Sessions</h2>
-        <p class="text-muted mb-0">Overview of uploaded slide decks and active real-time presentations.</p>
+        <p class="text-muted mb-0">Overview of active sessions, participation &amp; violation audit, GPS attendance policy, and slide decks.</p>
     </div>
 </div>
 
+<!-- Section Switcher (Separate Views) -->
+<ul class="nav nav-pills mb-4 gap-2" id="adminPresTabs" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link <?= $activeTab === 'sessions' ? 'active' : '' ?>" data-bs-toggle="pill" data-bs-target="#tabLiveSessions" type="button" onclick="history.replaceState(null,'','?tab=sessions')">
+            <i class="bi bi-broadcast me-1"></i>Live Classroom Sessions
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link <?= $activeTab === 'audit' ? 'active' : '' ?>" data-bs-toggle="pill" data-bs-target="#tabParticipationAudit" type="button" onclick="history.replaceState(null,'','?tab=audit')">
+            <i class="bi bi-shield-exclamation me-1"></i>Participation &amp; Violation Audit
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link <?= $activeTab === 'gps' ? 'active' : '' ?>" data-bs-toggle="pill" data-bs-target="#tabGpsPolicy" type="button" onclick="history.replaceState(null,'','?tab=gps')">
+            <i class="bi bi-geo-alt-fill me-1"></i>GPS Attendance &amp; Policy
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link <?= $activeTab === 'decks' ? 'active' : '' ?>" data-bs-toggle="pill" data-bs-target="#tabSlideDecks" type="button" onclick="history.replaceState(null,'','?tab=decks')">
+            <i class="bi bi-file-slides me-1"></i>All Slide Decks
+        </button>
+    </li>
+</ul>
+
+<style>
+#adminPresTabs + .tab-content .table-custom {
+    width: 100%;
+}
+#adminPresTabs + .tab-content .table-custom th,
+#adminPresTabs + .tab-content .table-custom td {
+    padding: 0.6rem 0.6rem;
+    font-size: 0.84rem;
+    white-space: normal;
+    word-break: break-word;
+}
+@media (min-width: 992px) {
+    #adminPresTabs + .tab-content .table-responsive {
+        overflow-x: visible;
+    }
+}
+</style>
+<div class="tab-content">
+<div class="tab-pane fade <?= $activeTab === 'sessions' ? 'show active' : '' ?>" id="tabLiveSessions">
 <div class="card card-custom overflow-hidden mb-4">
     <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
         <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-broadcast me-2 text-primary"></i>Live Classroom Sessions</h5>
@@ -47,7 +94,9 @@ $hodRooms = $db->query("SELECT id, COALESCE(classroom_name, room_number) AS name
         </table>
     </div>
 </div>
+</div>
 
+<div class="tab-pane fade <?= $activeTab === 'audit' ? 'show active' : '' ?>" id="tabParticipationAudit">
 <div class="card card-custom overflow-hidden mb-4">
     <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
         <div>
@@ -55,6 +104,61 @@ $hodRooms = $db->query("SELECT id, COALESCE(classroom_name, room_number) AS name
             <small class="text-muted">Monitor student fullscreen lock compliance, violations, and automatic terminations across all classes.</small>
         </div>
         <button class="btn btn-sm btn-outline-primary" onclick="loadAdminMonitoring()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+    </div>
+    <div class="p-3 bg-light border-bottom">
+        <div class="d-flex flex-wrap gap-2 mb-2" id="monSummaryPills">
+            <span class="badge bg-white text-dark border px-2 py-1">Total: <strong id="monSumTotal">0</strong></span>
+            <span class="badge bg-success-subtle text-success border border-success px-2 py-1">Active: <strong id="monSumActive">0</strong></span>
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2 py-1">Re-entry Required: <strong id="monSumReentry">0</strong></span>
+            <span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1">With Violations: <strong id="monSumViol">0</strong></span>
+            <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">Ended: <strong id="monSumEnded">0</strong></span>
+        </div>
+        <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-3">
+                <input type="text" id="monSearchInput" class="form-control form-control-sm" placeholder="Search student, reg no, subject, PIN..." oninput="monPage=1; renderAdminMonitoring()">
+            </div>
+            <div class="col-6 col-md-2">
+                <select id="monClassFilter" class="form-select form-select-sm" onchange="monPage=1; renderAdminMonitoring()">
+                    <option value="">All Classes</option>
+                    <?php foreach ($hodProgs as $p): ?><option value="<?= (int)$p['id'] ?>"><?= htmlspecialchars($p['name']) ?></option><?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select id="monSectionFilter" class="form-select form-select-sm" onchange="monPage=1; renderAdminMonitoring()">
+                    <option value="">All Sections</option>
+                    <?php foreach ($hodSecs as $sc): ?><option value="<?= (int)$sc['id'] ?>"><?= htmlspecialchars($sc['name']) ?></option><?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select id="monYearFilter" class="form-select form-select-sm" onchange="monPage=1; renderAdminMonitoring()">
+                    <option value="">All Years</option>
+                    <?php foreach ($hodYears as $y): ?><option value="<?= (int)$y['id'] ?>"><?= htmlspecialchars($y['year_name']) ?></option><?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select id="monStatusFilter" class="form-select form-select-sm" onchange="monPage=1; renderAdminMonitoring()">
+                    <option value="">All Statuses</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="REENTRY_APPROVAL_REQUIRED">REENTRY_APPROVAL_REQUIRED</option>
+                    <option value="BLOCKED">BLOCKED</option>
+                    <option value="ENDED">ENDED</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-1">
+                <select id="monPageSize" class="form-select form-select-sm" onchange="monPage=1; renderAdminMonitoring()">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex align-items-center justify-content-between pt-1">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="monOnlyViolations" onchange="monPage=1; renderAdminMonitoring()">
+                    <label class="form-check-label small" for="monOnlyViolations">With Violations Only</label>
+                </div>
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="resetMonFilters()">Reset Filters</button>
+            </div>
+        </div>
     </div>
     <div class="table-responsive">
         <table class="table-custom mb-0">
@@ -76,8 +180,17 @@ $hodRooms = $db->query("SELECT id, COALESCE(classroom_name, room_number) AS name
             </tbody>
         </table>
     </div>
+    <div class="card-footer bg-white py-2 px-3 d-flex justify-content-between align-items-center border-top">
+        <small class="text-muted" id="monPageInfo">Showing 0 records</small>
+        <div class="btn-group btn-group-sm">
+            <button type="button" class="btn btn-outline-secondary" id="monPrevBtn" onclick="if(monPage>1){monPage--;renderAdminMonitoring();}">Prev</button>
+            <button type="button" class="btn btn-outline-secondary" id="monNextBtn" onclick="monPage++;renderAdminMonitoring();">Next</button>
+        </div>
+    </div>
+</div>
 </div>
 
+<div class="tab-pane fade <?= $activeTab === 'gps' ? 'show active' : '' ?>" id="tabGpsPolicy">
 <div class="card card-custom overflow-hidden mb-4" id="hodGpsAttendanceSection">
     <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
@@ -186,7 +299,9 @@ $hodRooms = $db->query("SELECT id, COALESCE(classroom_name, room_number) AS name
         </table>
     </div>
 </div>
+</div>
 
+<div class="tab-pane fade <?= $activeTab === 'decks' ? 'show active' : '' ?>" id="tabSlideDecks">
 <div class="card card-custom overflow-hidden">
     <div class="card-header bg-white py-3 border-bottom">
         <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-file-slides me-2 text-indigo"></i>All Slide Decks</h5>
@@ -211,6 +326,8 @@ $hodRooms = $db->query("SELECT id, COALESCE(classroom_name, room_number) AS name
         </table>
     </div>
 </div>
+</div>
+</div>
 
 <script>
 async function loadPresentations() {
@@ -222,21 +339,23 @@ async function loadPresentations() {
         } else {
             allBody.innerHTML = res.data.map(p => `
                 <tr>
-                    <td class="fw-semibold text-dark"><i class="bi bi-file-earmark-slides text-primary me-2"></i>${p.title}</td>
-                    <td><small class="font-mono text-muted">${p.file_name || 'deck'}</small></td>
+                    <td class="fw-semibold text-dark text-truncate" style="max-width:180px;" title="${p.title}"><i class="bi bi-file-earmark-slides text-primary me-2"></i>${p.title}</td>
+                    <td class="text-truncate" style="max-width:160px;" title="${p.file_name || 'deck'}"><small class="font-mono text-muted">${p.file_name || 'deck'}</small></td>
                     <td><span class="badge bg-light text-dark border">${p.subject_name}</span></td>
                     <td><small class="text-dark">${p.faculty_name}</small></td>
-                    <td><span class="badge bg-primary-subtle text-primary">${p.total_slides} slides</span></td>
+                    <td class="text-nowrap"><span class="badge bg-primary-subtle text-primary">${p.total_slides} slides</span></td>
                     <td><span class="badge bg-secondary-subtle text-secondary text-uppercase">${p.file_type.split('/').pop()}</span></td>
-                    <td><small class="text-muted">${p.created_at}</small></td>
-                    <td class="text-end">
+                    <td><small class="text-muted text-nowrap">${p.created_at}</small></td>
+                    <td class="text-end text-nowrap">
                         ${p.file_path ? `
-                            <a href="/edu/${p.file_path}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2" title="View file in new tab">
-                                <i class="bi bi-eye me-1"></i>View
-                            </a>
-                            <a href="/edu/${p.file_path}" download class="btn btn-sm btn-outline-secondary py-1 px-2" title="Download">
-                                <i class="bi bi-download"></i>
-                            </a>
+                            <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
+                                <a href="/edu/${p.file_path}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2 text-nowrap" title="View file in new tab">
+                                    <i class="bi bi-eye me-1"></i>View
+                                </a>
+                                <a href="/edu/${p.file_path}" download class="btn btn-sm btn-outline-secondary py-1 px-2" title="Download">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </div>
                         ` : ''}
                     </td>
                 </tr>
@@ -255,7 +374,7 @@ async function loadPresentations() {
                 <td class="fw-semibold">Modern Web Architecture & Microservices</td>
                 <td><span class="badge bg-light text-dark border">Full-Stack Web Architecture</span></td>
                 <td>Dr. Alan Turing</td>
-                <td><span class="badge bg-indigo-subtle text-indigo">Slide 2 / 5</span></td>
+                <td><span class="badge bg-primary-subtle text-primary">Slide 2 / 5</span></td>
                 <td><span class="badge badge-custom badge-success"><span class="pulse-indicator me-1"></span>Broadcasting Live</span></td>
                 <td><small class="text-muted">Today, 10:00 AM</small></td>
             </tr>
@@ -336,44 +455,111 @@ async function saveHodGpsPolicy() {
     else EduSync.toast(res.message || 'Could not save policy.', 'danger');
 }
 
+let monAllRecords = [];
+let monPage = 1;
+
 async function loadAdminMonitoring() {
     const monBody = document.getElementById('adminMonitoringBody');
     if (!monBody) return;
     try {
         const res = await EduSync.api('/edu/api/classroom/monitoring.php');
-        if (!res.success || !res.data || !Array.isArray(res.data.records) || !res.data.records.length) {
-            monBody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">No live classroom participation records yet.</td></tr>`;
-            return;
+        if (!res.success || !res.data || !Array.isArray(res.data.records)) {
+            monAllRecords = [];
+        } else {
+            monAllRecords = res.data.records;
         }
-        monBody.innerHTML = res.data.records.map(r => {
-            const vBadge = r.violation_count >= r.max_violations ? 'bg-danger text-white' : (r.violation_count > 0 ? 'bg-warning text-dark' : 'bg-success-subtle text-success');
-            const sMap = {
-                'ACTIVE': 'bg-success text-white',
-                'REENTRY_APPROVAL_REQUIRED': 'bg-warning text-dark',
-                'BLOCKED': 'bg-danger text-white',
-                'ENDED': 'bg-secondary text-white'
-            };
-            const sBadge = sMap[r.participation_status] || 'bg-secondary text-white';
-            return `
-                <tr>
-                    <td><div class="fw-bold text-dark">${r.student_name}</div><small class="font-mono text-muted">${r.register_number}</small></td>
-                    <td><span class="fw-semibold">${r.subject_code}</span> <small class="text-muted d-block">${r.section_name}</small></td>
-                    <td><div>${r.live_class_title}</div><small class="font-mono text-muted">PIN: ${r.session_code}</small></td>
-                    <td><small>${r.faculty_name}</small></td>
-                    <td class="small font-mono">
-                        <span class="badge bg-light text-dark border mb-1">Period #${r.period_number} (${r.device_type})</span>
-                        <div class="text-muted" style="font-size:0.7rem;">Exits: ${r.total_violations_session ?? 0}</div>
-                    </td>
-                    <td><span class="badge ${vBadge} font-mono">${r.violation_count}/${r.max_violations}</span></td>
-                    <td><span class="badge ${sBadge} font-mono">${r.participation_status}</span></td>
-                    <td>${r.exit_reason ? `<span class="badge bg-danger-subtle text-danger font-mono">${r.exit_reason}</span>` : '<span class="text-muted">—</span>'}</td>
-                    <td><small class="font-mono text-muted d-block">${r.joined_at || '—'}</small><small class="font-mono text-muted">${r.last_activity_time || r.ended_at || 'Active'}</small></td>
-                </tr>
-            `;
-        }).join('');
+        document.getElementById('monSumTotal').textContent = monAllRecords.length;
+        document.getElementById('monSumActive').textContent = monAllRecords.filter(r => r.participation_status === 'ACTIVE').length;
+        document.getElementById('monSumReentry').textContent = monAllRecords.filter(r => r.participation_status === 'REENTRY_APPROVAL_REQUIRED').length;
+        document.getElementById('monSumViol').textContent = monAllRecords.filter(r => parseInt(r.violation_count || 0, 10) > 0).length;
+        document.getElementById('monSumEnded').textContent = monAllRecords.filter(r => r.participation_status === 'ENDED').length;
+        renderAdminMonitoring();
     } catch (e) {
         monBody.innerHTML = `<tr><td colspan="9" class="text-center py-3 text-danger">Error loading monitoring records.</td></tr>`;
     }
+}
+
+function resetMonFilters() {
+    ['monSearchInput', 'monClassFilter', 'monSectionFilter', 'monYearFilter', 'monStatusFilter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    const chk = document.getElementById('monOnlyViolations');
+    if (chk) chk.checked = false;
+    monPage = 1;
+    renderAdminMonitoring();
+}
+
+function renderAdminMonitoring() {
+    const monBody = document.getElementById('adminMonitoringBody');
+    if (!monBody) return;
+    const q = (document.getElementById('monSearchInput')?.value || '').trim().toLowerCase();
+    const clsFilter = document.getElementById('monClassFilter')?.value || '';
+    const secFilter = document.getElementById('monSectionFilter')?.value || '';
+    const yrFilter = document.getElementById('monYearFilter')?.value || '';
+    const stFilter = document.getElementById('monStatusFilter')?.value || '';
+    const onlyViol = document.getElementById('monOnlyViolations')?.checked || false;
+    const pageSize = parseInt(document.getElementById('monPageSize')?.value || '10', 10);
+
+    const filtered = monAllRecords.filter(r => {
+        if (clsFilter && String(r.class_id || '') !== clsFilter) return false;
+        if (secFilter && String(r.section_id || '') !== secFilter) return false;
+        if (yrFilter && String(r.academic_year_id || '') !== yrFilter) return false;
+        if (stFilter && r.participation_status !== stFilter) return false;
+        if (onlyViol && parseInt(r.violation_count || 0, 10) <= 0) return false;
+        if (q) {
+            const hay = `${r.student_name} ${r.register_number} ${r.subject_code} ${r.live_class_title} ${r.session_code} ${r.faculty_name}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    if (monPage > totalPages) monPage = totalPages;
+    const start = (monPage - 1) * pageSize;
+    const pageRows = filtered.slice(start, start + pageSize);
+
+    document.getElementById('monPageInfo').textContent = filtered.length
+        ? `Showing ${start + 1}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length} (Page ${monPage}/${totalPages})`
+        : 'Showing 0 records';
+    document.getElementById('monPrevBtn').disabled = monPage <= 1;
+    document.getElementById('monNextBtn').disabled = monPage >= totalPages;
+
+    if (!pageRows.length) {
+        monBody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">No matching participation records.</td></tr>`;
+        return;
+    }
+
+    monBody.innerHTML = pageRows.map(r => {
+        const vBadge = r.violation_count >= r.max_violations ? 'bg-danger text-white' : (r.violation_count > 0 ? 'bg-warning text-dark' : 'bg-success-subtle text-success');
+        const sMap = {
+            'ACTIVE': 'bg-success text-white',
+            'REENTRY_APPROVAL_REQUIRED': 'bg-warning text-dark',
+            'BLOCKED': 'bg-danger text-white',
+            'ENDED': 'bg-secondary text-white'
+        };
+        const sBadge = sMap[r.participation_status] || 'bg-secondary text-white';
+        return `
+            <tr>
+                <td><div class="fw-bold text-dark">${r.student_name}</div><small class="font-mono text-muted">${r.register_number}</small></td>
+                <td>
+                    <span class="fw-semibold">${r.subject_code}</span>
+                    <small class="text-muted d-block">${r.section_name} &bull; ${r.year_name || ''}</small>
+                    <small class="text-muted d-block">${r.class_name || ''}</small>
+                </td>
+                <td><div>${r.live_class_title}</div><small class="font-mono text-muted">PIN: ${r.session_code}</small></td>
+                <td><small>${r.faculty_name}</small></td>
+                <td class="small font-mono">
+                    <span class="badge bg-light text-dark border mb-1">Period #${r.period_number} (${r.device_type})</span>
+                    <div class="text-muted" style="font-size:0.7rem;">Exits: ${r.total_violations_session ?? 0}</div>
+                </td>
+                <td><span class="badge ${vBadge} font-mono">${r.violation_count}/${r.max_violations}</span></td>
+                <td><span class="badge ${sBadge} font-mono">${r.participation_status}</span></td>
+                <td>${r.exit_reason ? `<span class="badge bg-danger-subtle text-danger font-mono">${r.exit_reason}</span>` : '<span class="text-muted">—</span>'}</td>
+                <td><small class="font-mono text-muted d-block">${r.joined_at || '—'}</small><small class="font-mono text-muted">${r.last_activity_time || r.ended_at || 'Active'}</small></td>
+            </tr>
+        `;
+    }).join('');
 }
 
 document.addEventListener('DOMContentLoaded', loadPresentations);

@@ -71,6 +71,7 @@ $sections = $db->query("SELECT id, name FROM sections ORDER BY name")->fetchAll(
     <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabMonitoring" type="button"><i class="bi bi-bar-chart-fill me-1"></i>Mentor Monitoring</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabMeetingReports" type="button"><i class="bi bi-camera-fill me-1"></i>Mentoring Meeting Reports</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabHistory" type="button"><i class="bi bi-clock-history me-1"></i>Assignment History</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabLoginLock" type="button" onclick="loadHodLoginLock()"><i class="bi bi-shield-lock-fill me-1"></i>Login Lock &amp; Policy</button></li>
 </ul>
 
 <div class="tab-content">
@@ -591,6 +592,110 @@ async function viewHodMeetingDetail(meetingId) {
         ${photosHtml}`;
     new bootstrap.Modal(modalEl).show();
 }
+</script>
+
+<!-- Student Login Lock Settings & Monitoring -->
+<div class="tab-pane fade" id="tabLoginLock" style="display:none;"></div>
+<div class="card card-custom p-4 border-0 shadow-sm mt-4" id="hodLoginLockSection">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+        <div>
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-shield-lock-fill text-danger me-2"></i>Student Login Exit Restriction Settings &amp; Monitoring (HOD)</h5>
+            <small class="text-muted">Configure 15-minute minimum login duration, PIN expiry, max attempts, and monitor early logout PIN requests &amp; audit logs.</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadHodLoginLock()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+    </div>
+
+    <div class="row g-2 align-items-end mb-4 p-3 bg-light rounded border">
+        <div class="col-6 col-md-2">
+            <label class="small fw-semibold">Lock Enabled</label>
+            <select id="lockPolEnabled" class="form-select form-select-sm"><option value="1">Enabled</option><option value="0">Disabled</option></select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="small fw-semibold">Min Login (min)</label>
+            <input type="number" id="lockPolMin" class="form-control form-control-sm" value="15" min="1" max="120">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="small fw-semibold">PIN Expiry (min)</label>
+            <input type="number" id="lockPolExp" class="form-control form-control-sm" value="10" min="1" max="60">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="small fw-semibold">Max Attempts</label>
+            <input type="number" id="lockPolAtt" class="form-control form-control-sm" value="5" min="1" max="10">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="small fw-semibold">Cooldown (sec)</label>
+            <input type="number" id="lockPolCool" class="form-control form-control-sm" value="60" min="10" max="600">
+        </div>
+        <div class="col-6 col-md-2">
+            <button type="button" class="btn btn-sm btn-primary w-100 fw-semibold" onclick="saveHodLoginLockPolicy()">Save Policy</button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h6 class="fw-bold text-dark mb-2">Currently Locked Students</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light"><tr><th>Student</th><th>Dept / Sec</th><th>Locked At</th><th>Reason</th></tr></thead>
+                    <tbody id="hodLockedStudentsBody"><tr><td colspan="4" class="text-center text-muted py-2">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h6 class="fw-bold text-dark mb-2">Recent Unlock Requests &amp; Audit</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light"><tr><th>Student</th><th>Mentor</th><th>Status</th><th>Requested</th></tr></thead>
+                    <tbody id="hodUnlockReqsBody"><tr><td colspan="4" class="text-center text-muted py-2">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadHodLoginLock() {
+    const res = await fetch('/edu/api/mentor/hod-early-exit.php').then(r => r.json());
+    if (!res.success || !res.data) return;
+    const pol = res.data.policy || {};
+    document.getElementById('lockPolEnabled').value = pol.is_enabled ?? 1;
+    document.getElementById('lockPolMin').value = pol.min_login_minutes ?? 15;
+    document.getElementById('lockPolExp').value = pol.pin_expiry_minutes ?? 10;
+    document.getElementById('lockPolAtt').value = pol.max_pin_attempts ?? 5;
+    document.getElementById('lockPolCool').value = pol.request_cooldown_seconds ?? 60;
+
+    const audits = res.data.audits || [];
+    document.getElementById('hodLockedStudentsBody').innerHTML = audits.length
+        ? audits.slice(0, 20).map(a => `<tr><td><strong>${a.student_name}</strong><br><small class="text-muted">${a.register_number}</small></td><td class="small">${a.action}</td><td class="small font-mono">${a.created_at}</td><td class="small">${a.reason || ''}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="text-center text-muted py-2">No audit events yet.</td></tr>';
+
+    const reqs = res.data.requests || [];
+    document.getElementById('hodUnlockReqsBody').innerHTML = reqs.length
+        ? reqs.map(r => `<tr><td><strong>${r.student_name}</strong><br><small class="text-muted">${r.register_number}</small></td><td class="small">${r.mentor_name}</td><td><span class="badge bg-secondary">${r.request_status}</span></td><td class="small font-mono">${r.requested_at}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="text-center text-muted py-2">No early exit requests yet.</td></tr>';
+}
+
+async function saveHodLoginLockPolicy() {
+    const res = await fetch('/edu/api/mentor/hod-early-exit.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            is_enabled: parseInt(document.getElementById('lockPolEnabled').value, 10),
+            min_login_minutes: parseInt(document.getElementById('lockPolMin').value, 10),
+            pin_expiry_minutes: parseInt(document.getElementById('lockPolExp').value, 10),
+            max_pin_attempts: parseInt(document.getElementById('lockPolAtt').value, 10),
+            request_cooldown_seconds: parseInt(document.getElementById('lockPolCool').value, 10)
+        })
+    }).then(r => r.json());
+    if (res.success) {
+        alert('Student Login Lock policy updated.');
+        loadHodLoginLock();
+    } else {
+        alert(res.message || 'Could not save policy.');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadHodLoginLock);
 </script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

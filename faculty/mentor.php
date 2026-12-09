@@ -75,6 +75,7 @@ $sections = $db->query("SELECT id, name FROM sections ORDER BY name")->fetchAll(
     <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabRequests" type="button"><i class="bi bi-inbox me-1"></i>Meeting Requests</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabMeetings" type="button"><i class="bi bi-calendar-event me-1"></i>Meetings</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabNotes" type="button"><i class="bi bi-lock-fill me-1"></i>Private Mentoring Notes</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabUnlockRequests" type="button"><i class="bi bi-shield-lock-fill me-1"></i>Early Logout PIN Requests <span id="unlockPendingBadge" class="badge bg-danger ms-1 d-none">0</span></button></li>
 </ul>
 
 <div class="tab-content">
@@ -639,7 +640,170 @@ document.addEventListener('DOMContentLoaded', () => {
     loadRequests();
     loadMeetings();
     loadNotes();
+    loadUnlockRequests();
 });
+</script>
+
+<!-- Student Login Unlock Requests Tab Content (appended into tab-content via JS or placed below) -->
+<div class="card card-custom p-4 border-0 shadow-sm mt-4" id="unlockRequestsSection">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-shield-lock-fill text-danger me-2"></i>Early Logout PIN Requests</h5>
+            <small class="text-muted">Students attempting to log out before completing 15 minutes require a mentor-generated 4-digit authorization PIN.</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadUnlockRequests()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Student &amp; Reg No</th>
+                    <th>Dept / Program / Sem</th>
+                    <th>Requested At</th>
+                    <th>Login / Early Logout</th>
+                    <th>Lock Reason</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody id="unlockRequestsBody">
+                <tr><td colspan="7" class="text-center text-muted py-3">Loading unlock requests...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- View Unlock Request Modal -->
+<div class="modal fade" id="viewUnlockReqModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-dark text-white">
+                <h6 class="modal-title fw-bold text-white"><i class="bi bi-shield-lock-fill text-warning me-2"></i>Early Logout PIN Request</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4" id="viewUnlockReqBody">Loading...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadUnlockRequests() {
+    const tbody = document.getElementById('unlockRequestsBody');
+    const badge = document.getElementById('unlockPendingBadge');
+    if (!tbody) return;
+    try {
+        const res = await fetch('/edu/api/mentor/early-exit-requests.php?action=list').then(r => r.json());
+        if (!res.success || !res.data) return;
+        const pCount = res.data.pending_count || 0;
+        if (badge) {
+            badge.textContent = pCount;
+            badge.classList.toggle('d-none', pCount === 0);
+        }
+        const rows = res.data.requests || [];
+        if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">No early logout PIN requests yet.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = rows.map(r => {
+            const stCls = r.request_status === 'COMPLETED' ? 'bg-success' : (r.request_status === 'PIN_SENT' ? 'bg-info text-dark' : (r.request_status === 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark'));
+            const curMin = Math.floor((r.current_duration_seconds || 0) / 60);
+            const remMin = Math.ceil((r.remaining_required_seconds || 0) / 60);
+            return `
+                <tr>
+                    <td><div class="fw-bold text-dark">${r.student_name}</div><small class="font-mono text-muted">${r.register_number}</small></td>
+                    <td class="small">${r.department_name || ''} &bull; ${r.program_name || ''}<br><span class="text-muted">${r.year_name || ''} / ${r.semester_name || ''}</span></td>
+                    <td class="small font-mono">${r.requested_at || '—'}</td>
+                    <td class="small font-mono">Login: ${r.login_at || '—'}<br>Active: ${curMin}m (${remMin}m left)</td>
+                    <td class="small text-muted">${r.request_message || 'Early exit'}</td>
+                    <td><span class="badge ${stCls}">${r.request_status}</span></td>
+                    <td class="text-end"><button type="button" class="btn btn-sm btn-primary" onclick="openUnlockRequestModal(${r.id})">View Request</button></td>
+                </tr>
+            `;
+        }).join('');
+    } catch (e) {}
+}
+
+async function openUnlockRequestModal(reqId) {
+    const body = document.getElementById('viewUnlockReqBody');
+    body.innerHTML = '<div class="text-center py-3"><div class="spinner-border spinner-border-sm"></div></div>';
+    new bootstrap.Modal(document.getElementById('viewUnlockReqModal')).show();
+    const res = await fetch('/edu/api/mentor/early-exit-requests.php?action=view&request_id=' + reqId).then(r => r.json());
+    if (!res.success || !res.data) {
+        body.innerHTML = `<div class="alert alert-danger">${res.message || 'Error loading request.'}</div>`;
+        return;
+    }
+    const d = res.data;
+    const stu = d.student || {};
+    const sess = d.session || {};
+    const req = d.request || {};
+    const curMin = ((d.current_duration_seconds || 0) / 60).toFixed(1);
+    const remMin = ((d.remaining_required_seconds || 0) / 60).toFixed(1);
+    const reqMin = Math.round((sess.minimum_duration_seconds || 900) / 60);
+    const msgsHtml = (d.messages || []).map(m => `
+        <div class="p-2 rounded border mb-2 ${m.is_pin_delivery == 1 ? 'border-success bg-success-subtle' : 'bg-light'} small">
+            <div class="d-flex justify-content-between text-muted" style="font-size:0.72rem;"><strong>${m.sender_role}</strong><span>${m.created_at}</span></div>
+            <div style="white-space: pre-line;">${m.message_text.replace(/</g,'&lt;')}</div>
+        </div>
+    `).join('');
+    const canAct = !['COMPLETED', 'REJECTED'].includes(req.request_status);
+    body.innerHTML = `
+        <div class="bg-light p-3 rounded border mb-3 small">
+            <div class="row g-2">
+                <div class="col-6"><strong>Student:</strong> ${stu.name} (${stu.register_number})</div>
+                <div class="col-6"><strong>Status:</strong> <span class="badge bg-primary">${req.request_status}</span></div>
+                <div class="col-6"><strong>Required Duration:</strong> ${reqMin} min</div>
+                <div class="col-6"><strong>Current / Remaining:</strong> <span class="text-danger fw-bold">${curMin}m (${remMin}m left)</span></div>
+                <div class="col-6"><strong>Login Time:</strong> ${sess.login_at || '—'}</div>
+                <div class="col-6"><strong>Requested At:</strong> ${req.requested_at || '—'}</div>
+            </div>
+        </div>
+        <h6 class="fw-bold small text-dark mb-2">Private Conversation</h6>
+        <div class="mb-3" style="max-height:180px;overflow-y:auto;">${msgsHtml || '<p class="text-muted small">No messages.</p>'}</div>
+        <div id="generatedPinResult" class="mb-3"></div>
+        ${canAct ? `
+        <div class="d-flex gap-2 justify-content-end">
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="rejectUnlockReq(${req.id})">Reject Request</button>
+            <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="generateUnlockPin(${req.id})"><i class="bi bi-key-fill me-1"></i>Generate 4-Digit PIN</button>
+        </div>` : ''}
+    `;
+    loadUnlockRequests();
+}
+
+async function generateUnlockPin(reqId) {
+    const res = await fetch('/edu/api/mentor/early-exit-requests.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'generate_pin', request_id: reqId })
+    }).then(r => r.json());
+    if (res.success && res.data) {
+        document.getElementById('generatedPinResult').innerHTML = `
+            <div class="alert alert-success small mb-0">
+                <strong>4-Digit Unlock PIN Generated &amp; Sent Privately:</strong> <span class="fs-5 font-mono fw-bold ms-1">${res.data.pin}</span>
+                <div class="text-muted">Expires in ${res.data.expiry_minutes} minutes (${res.data.expires_at}).</div>
+            </div>
+        `;
+        loadUnlockRequests();
+    } else {
+        alert(res.message || 'Could not generate PIN.');
+    }
+}
+
+async function rejectUnlockReq(reqId) {
+    const reason = prompt('Enter reason for rejecting unlock request:');
+    if (reason === null) return;
+    const res = await fetch('/edu/api/mentor/early-exit-requests.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reject', request_id: reqId, reason: reason.trim() })
+    }).then(r => r.json());
+    if (res.success) {
+        bootstrap.Modal.getInstance(document.getElementById('viewUnlockReqModal'))?.hide();
+        loadUnlockRequests();
+        showAlert('Unlock request rejected.', 'warning');
+    } else {
+        alert(res.message || 'Could not reject request.');
+    }
+}
 </script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

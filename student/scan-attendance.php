@@ -70,7 +70,7 @@ $sessStmt->execute([$secId]);
 $activeSession = $sessStmt->fetch();
 
 $sessionMethod = $activeSession ? ($activeSession['attendance_method'] ?? 'QR') : 'QR';
-$expectedPinLength = ($activeSession && strlen(trim((string)($activeSession['pin_code'] ?? ''))) === 4) ? 4 : 6;
+$expectedPinLength = 4;
 
 // 3. Check if already marked for this active session
 $alreadyMarked = false;
@@ -302,21 +302,15 @@ if ($activeSession) {
                                 <i class="bi bi-key-fill fs-3"></i>
                             </span>
                             <h5 class="fw-bold text-dark mb-1">Enter Attendance PIN</h5>
-                            <p class="text-muted small mb-2">Enter the 4-digit (Physical Class) or 6-digit PIN displayed by your instructor.</p>
-                            <div class="btn-group btn-group-sm" role="group" aria-label="PIN Length">
-                                <button type="button" class="btn <?= $expectedPinLength === 4 ? 'btn-primary' : 'btn-outline-secondary' ?>" id="btn-pin-len-4" onclick="setPinLength(4)">4-Digit PIN</button>
-                                <button type="button" class="btn <?= $expectedPinLength === 6 ? 'btn-primary' : 'btn-outline-secondary' ?>" id="btn-pin-len-6" onclick="setPinLength(6)">6-Digit PIN</button>
-                            </div>
+                            <p class="text-muted small mb-0">Enter the 4-digit PIN displayed by your instructor.</p>
                         </div>
 
-                        <!-- 4-Digit / 6-Digit PIN Input Group -->
+                        <!-- 4-Digit PIN Input Group -->
                         <div class="student-pin-inputs justify-content-center">
                             <input type="text" class="pin-digit-input" maxlength="1" inputmode="numeric" id="pin-d1" oninput="onPinDigitInput(1, event)" onkeydown="onPinKeyDown(1, event)">
                             <input type="text" class="pin-digit-input" maxlength="1" inputmode="numeric" id="pin-d2" oninput="onPinDigitInput(2, event)" onkeydown="onPinKeyDown(2, event)">
                             <input type="text" class="pin-digit-input" maxlength="1" inputmode="numeric" id="pin-d3" oninput="onPinDigitInput(3, event)" onkeydown="onPinKeyDown(3, event)">
                             <input type="text" class="pin-digit-input" maxlength="1" inputmode="numeric" id="pin-d4" oninput="onPinDigitInput(4, event)" onkeydown="onPinKeyDown(4, event)">
-                            <input type="text" class="pin-digit-input <?= $expectedPinLength === 4 ? 'd-none' : '' ?>" maxlength="1" inputmode="numeric" id="pin-d5" oninput="onPinDigitInput(5, event)" onkeydown="onPinKeyDown(5, event)">
-                            <input type="text" class="pin-digit-input <?= $expectedPinLength === 4 ? 'd-none' : '' ?>" maxlength="1" inputmode="numeric" id="pin-d6" oninput="onPinDigitInput(6, event)" onkeydown="onPinKeyDown(6, event)">
                         </div>
 
                         <div class="d-grid gap-2 mb-3">
@@ -441,28 +435,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-let activePinLength = <?= (int)$expectedPinLength ?>;
-
-function setPinLength(len) {
-    activePinLength = len;
-    const b4 = document.getElementById('btn-pin-len-4');
-    const b6 = document.getElementById('btn-pin-len-6');
-    if (b4 && b6) {
-        b4.className = len === 4 ? 'btn btn-primary' : 'btn btn-outline-secondary';
-        b6.className = len === 6 ? 'btn btn-primary' : 'btn btn-outline-secondary';
-    }
-    const d5 = document.getElementById('pin-d5');
-    const d6 = document.getElementById('pin-d6');
-    if (d5) { d5.classList.toggle('d-none', len === 4); if (len === 4) d5.value = ''; }
-    if (d6) { d6.classList.toggle('d-none', len === 4); if (len === 4) d6.value = ''; }
-    const d1 = document.getElementById('pin-d1');
-    if (d1) d1.focus();
-}
+let activePinLength = 4;
 
 // PIN Input digit handling
 function onPinDigitInput(index, event) {
     const val = event.target.value;
-    if (val.length === 1 && index < activePinLength) {
+    if (val.length === 1 && index < 4) {
         document.getElementById(`pin-d${index + 1}`).focus();
     }
 }
@@ -475,7 +453,7 @@ function onPinKeyDown(index, event) {
 
 function getEnteredPin() {
     let pin = '';
-    for (let i = 1; i <= activePinLength; i++) {
+    for (let i = 1; i <= 4; i++) {
         pin += (document.getElementById(`pin-d${i}`)?.value || '');
     }
     return pin.trim();
@@ -483,8 +461,8 @@ function getEnteredPin() {
 
 async function submitDirectPin() {
     const pin = getEnteredPin();
-    if (pin.length !== 4 && pin.length !== 6) {
-        EduSync.toast('Please enter the 4-digit or 6-digit attendance PIN.', 'warning');
+    if (pin.length !== 4) {
+        EduSync.toast('Please enter the 4-digit attendance PIN.', 'warning');
         return;
     }
     await studentScanner.submitPinAttendance(pin, window.activeSessionId);
@@ -492,8 +470,8 @@ async function submitDirectPin() {
 
 async function submitQRPinStep() {
     const pin = document.getElementById('qr-pin-code-input').value.trim();
-    if (pin.length !== 4 && pin.length !== 6) {
-        EduSync.toast('Please enter the 4-digit or 6-digit attendance PIN.', 'warning');
+    if (pin.length !== 4) {
+        EduSync.toast('Please enter the 4-digit attendance PIN.', 'warning');
         return;
     }
     await studentScanner.submitQRPinAttendance(pin);

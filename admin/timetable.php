@@ -80,7 +80,7 @@ $totalRooms = count($classrooms);
     transition: all 0.2s ease;
     height: 100%;
     display: flex;
-    flex-column: column;
+    flex-direction: column;
     justify-content: space-between;
 }
 .class-tt-card:hover {
@@ -863,7 +863,7 @@ function renderClassCards(classes) {
                             <i class="bi bi-clock me-1"></i><strong>${slotsCount}</strong> Active Periods
                         </div>
                     </div>
-                    <div class="pt-3 border-top mt-3 d-flex justify-content-between align-items-center">
+                    <div class="pt-3 border-top mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="selectClassTimetable(${c.section_id})">
                             <i class="bi bi-calendar-week me-1"></i>View
                         </button>
@@ -912,16 +912,18 @@ function renderClassSummaryTable(classes) {
                         ${isPub ? 'Published' : 'Draft'}
                     </span>
                 </td>
-                <td class="text-end pe-4">
-                    <button class="btn btn-sm btn-outline-primary me-1 fw-semibold" onclick="selectClassTimetable(${c.section_id})">
-                        <i class="bi bi-calendar-week me-1"></i>View
-                    </button>
-                    <button class="btn btn-sm btn-outline-secondary me-1" title="Add Slot" onclick="openAddModalForSection(${c.section_id})">
-                        <i class="bi bi-plus-lg"></i>
-                    </button>
-                    <button class="btn btn-sm btn-outline-danger" title="Delete Timetable" onclick="deleteClassTimetable(${c.section_id}, '${c.section_name}')">
-                        <i class="bi bi-trash3"></i>
-                    </button>
+                <td class="text-end pe-4 text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
+                        <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="selectClassTimetable(${c.section_id})">
+                            <i class="bi bi-calendar-week me-1"></i>View
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" title="Add Slot" onclick="openAddModalForSection(${c.section_id})">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" title="Delete Timetable" onclick="deleteClassTimetable(${c.section_id}, '${c.section_name}')">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
                 </td>
             </tr>
         `;

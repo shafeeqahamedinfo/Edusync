@@ -254,7 +254,7 @@ class StudentQRScanner {
                             <i class="bi bi-key-fill fs-5 text-primary"></i>
                             <div>
                                 <strong>Step 1 Complete: QR Scanned!</strong><br>
-                                Please enter the 6-digit PIN displayed on the classroom screen to complete QR + PIN attendance.
+                                Please enter the 4-digit PIN displayed on the classroom screen to complete QR + PIN attendance.
                             </div>
                         </div>
                     `;
@@ -315,8 +315,8 @@ class StudentQRScanner {
         this.isProcessing = true;
 
         pinCode = String(pinCode).trim();
-        if (!/^\d{4}$|^\d{6}$/.test(pinCode)) {
-            EduSync.toast('Please enter a valid 4-digit or 6-digit attendance PIN.', 'warning');
+        if (!/^\d{4}$/.test(pinCode)) {
+            EduSync.toast('Please enter a valid 4-digit attendance PIN.', 'warning');
             this.isProcessing = false;
             return;
         }
@@ -371,8 +371,8 @@ class StudentQRScanner {
         this.isProcessing = true;
 
         pinCode = String(pinCode).trim();
-        if (!/^\d{4}$|^\d{6}$/.test(pinCode)) {
-            EduSync.toast('Please enter a valid 4-digit or 6-digit attendance PIN.', 'warning');
+        if (!/^\d{4}$/.test(pinCode)) {
+            EduSync.toast('Please enter a valid 4-digit attendance PIN.', 'warning');
             this.isProcessing = false;
             return;
         }

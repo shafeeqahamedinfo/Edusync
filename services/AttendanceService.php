@@ -670,7 +670,7 @@ class AttendanceService {
         if ($sessionMethod === 'PIN' || $sessionMethod === 'QR_PIN') {
             if (empty($providedPin)) {
                 self::logAttempt($sessionId, $studentId, $studentLat, $studentLon, $gpsAccuracy, null, 'failed_token', '6-digit PIN code is required for this session.', $ipAddress, $userAgent);
-                throw new Exception("6-digit PIN code is required for this session.");
+                throw new Exception("4-digit PIN code is required for this session.");
             }
 
             $pinCheck = PINService::validatePIN($session['pin_code'], $providedPin, $session['pin_expires_at']);

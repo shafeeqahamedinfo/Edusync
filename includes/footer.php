@@ -237,6 +237,217 @@ a.btn { text-decoration: none !important; }
 <!-- Bootstrap 5 Bundle JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+<?php if (($currentUser['role_name'] ?? '') === 'Student'): ?>
+<!-- Early Logout Restricted Modal (15-Minute Student Exit Restriction) -->
+<div class="modal fade" id="earlyExitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-dark text-white rounded-top-4">
+                <h5 class="modal-title fw-bold text-white"><i class="bi bi-shield-lock-fill text-warning me-2"></i>Early Logout Restricted</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="small text-muted mb-3">
+                    You must remain logged in for at least <strong id="eeMinMinutesTxt">15 minutes</strong> after login. To exit earlier, request a 4-digit authorization PIN from your assigned mentor.
+                </p>
+                <div id="eeAlertBox" class="mb-3"></div>
+                <div class="bg-light border rounded-3 p-3 mb-3 small">
+                    <div class="row g-2">
+                        <div class="col-6"><span class="text-muted d-block">Login Time</span><strong class="font-mono" id="eeLoginTime">--:--</strong></div>
+                        <div class="col-6"><span class="text-muted d-block">Required Minimum</span><strong id="eeMinDuration">15 minutes</strong></div>
+                        <div class="col-6"><span class="text-muted d-block">Remaining Time</span><strong class="font-mono text-danger" id="eeRemainingTime">--:--</strong></div>
+                        <div class="col-6"><span class="text-muted d-block">Assigned Mentor</span><strong id="eeMentorName">Checking...</strong></div>
+                    </div>
+                    <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Request Status:</span>
+                        <span class="badge bg-warning text-dark" id="eeRequestStatus">NOT_REQUESTED</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button type="button" class="btn btn-primary btn-sm flex-fill fw-semibold" onclick="showEarlyExitSection('eeRequestBox')">
+                        <i class="bi bi-send-fill me-1"></i>Request Mentor PIN
+                    </button>
+                    <button type="button" class="btn btn-success btn-sm flex-fill fw-semibold" onclick="showEarlyExitSection('eePinBox')">
+                        <i class="bi bi-key-fill me-1"></i>Enter 4-Digit PIN
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="refreshEarlyExitState()">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+
+                <!-- Request Mentor PIN Composer -->
+                <div id="eeRequestBox" class="border rounded-3 p-3 mb-3 d-none">
+                    <label class="form-label small fw-bold">Message to Assigned Mentor</label>
+                    <textarea id="eeRequestMessage" class="form-control form-control-sm mb-2" rows="3">Dear Mentor, I need to log out of my EduSync account before completing the required 15-minute login duration. Please generate a 4-digit early logout authorization PIN.</textarea>
+                    <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="submitEarlyExitRequest()">Send Request to Mentor</button>
+                </div>
+
+                <!-- Private Mentor Messages -->
+                <div id="eeMessagesBox" class="border rounded-3 p-3 mb-3 bg-light d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="small"><i class="bi bi-chat-dots-fill text-primary me-1"></i>Private Mentor Messages</strong>
+                        <span class="badge bg-info-subtle text-info-emphasis" id="eePinExpiry"></span>
+                    </div>
+                    <div id="eeMessagesList" class="d-flex flex-column gap-2" style="max-height:150px;overflow-y:auto;"></div>
+                </div>
+
+                <!-- Enter 4-Digit PIN & Logout -->
+                <div id="eePinBox" class="border rounded-3 p-3 mb-3 d-none">
+                    <label class="form-label small fw-bold">Enter 4-Digit Mentor Authorization PIN</label>
+                    <div class="input-group">
+                        <input type="text" id="eePinInput" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" class="form-control form-control-lg text-center font-mono fw-bold" placeholder="••••" style="letter-spacing:0.35em;">
+                        <button type="button" class="btn btn-success fw-bold px-3" onclick="verifyEarlyExitPin()">Verify PIN &amp; Logout</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel (Stay Logged In)</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+window._earlyExitState = null;
+window._earlyExitRemaining = 0;
+
+function fmtMMSS(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+}
+
+function updateEarlyExitTimersUI() {
+    const rem = window._earlyExitRemaining;
+    const isRestricted = window._earlyExitState && window._earlyExitState.is_restricted && rem > 0;
+    const dashTimer = document.getElementById('dashRemainingTimer');
+    const eeTimer = document.getElementById('eeRemainingTime');
+    if (dashTimer) dashTimer.textContent = isRestricted ? fmtMMSS(rem) : '00:00';
+    if (eeTimer) eeTimer.textContent = isRestricted ? fmtMMSS(rem) : '00:00';
+
+    const badge = document.getElementById('dashExitBadge');
+    const earlyActs = document.getElementById('dashEarlyExitActions');
+    const normAct = document.getElementById('dashNormalLogoutAction');
+    const card = document.getElementById('studentLoginTimerCard');
+    if (!isRestricted && window._earlyExitState) {
+        if (badge) { badge.className = 'badge bg-success ms-2'; badge.textContent = 'Logout Enabled'; }
+        if (earlyActs) earlyActs.classList.add('d-none');
+        if (normAct) normAct.classList.remove('d-none');
+        if (card) card.style.borderLeftColor = '#10b981';
+    }
+}
+
+async function refreshEarlyExitState() {
+    try {
+        const res = await fetch('/edu/api/auth/early-exit.php?action=status').then(r => r.json());
+        if (!res.success || !res.data) return;
+        const d = res.data;
+        window._earlyExitState = d;
+        window._earlyExitRemaining = d.remaining_seconds || 0;
+
+        if (document.getElementById('dashLoginTime')) document.getElementById('dashLoginTime').textContent = d.login_time_formatted || '--:--';
+        if (document.getElementById('dashMinDuration')) document.getElementById('dashMinDuration').textContent = (d.minimum_minutes || 15) + ' MINUTES';
+        if (document.getElementById('eeLoginTime')) document.getElementById('eeLoginTime').textContent = d.login_time_formatted || '--:--';
+        if (document.getElementById('eeMinDuration')) document.getElementById('eeMinDuration').textContent = (d.minimum_minutes || 15) + ' minutes';
+        if (document.getElementById('eeMinMinutesTxt')) document.getElementById('eeMinMinutesTxt').textContent = (d.minimum_minutes || 15) + ' minutes';
+        if (document.getElementById('eeMentorName')) document.getElementById('eeMentorName').textContent = (d.mentor && d.mentor.mentor_name) ? d.mentor.mentor_name : 'Not Assigned (Contact HOD)';
+        if (document.getElementById('eeRequestStatus')) document.getElementById('eeRequestStatus').textContent = d.latest_request ? d.latest_request.request_status : 'NOT_REQUESTED';
+
+        const msgs = d.messages || [];
+        const msgBox = document.getElementById('eeMessagesBox');
+        const msgList = document.getElementById('eeMessagesList');
+        if (msgs.length > 0 && msgBox && msgList) {
+            msgBox.classList.remove('d-none');
+            msgList.innerHTML = msgs.map(m => `
+                <div class="p-2 rounded border bg-white small ${m.is_pin_delivery == 1 ? 'border-success bg-success-subtle' : ''}">
+                    <div class="d-flex justify-content-between text-muted" style="font-size:0.72rem;"><strong>${m.sender_role}</strong><span>${m.created_at}</span></div>
+                    <div class="mt-1" style="white-space:pre-line;">${m.message_text.replace(/</g,'&lt;')}</div>
+                </div>
+            `).join('');
+        }
+        if (d.active_pin_info && d.active_pin_info.pin_status === 'ACTIVE') {
+            document.getElementById('eePinExpiry').textContent = 'Expires: ' + d.active_pin_info.expires_at;
+        }
+        updateEarlyExitTimersUI();
+    } catch (e) {}
+}
+
+function showEarlyExitSection(id) {
+    ['eeRequestBox', 'eePinBox'].forEach(b => {
+        const el = document.getElementById(b);
+        if (el) el.classList.toggle('d-none', b !== id);
+    });
+    if (id === 'eePinBox') document.getElementById('eePinInput')?.focus();
+}
+
+function openEarlyExitModal(mode = 'request') {
+    refreshEarlyExitState().then(() => {
+        if (mode === 'pin') showEarlyExitSection('eePinBox');
+        else showEarlyExitSection('eeRequestBox');
+        new bootstrap.Modal(document.getElementById('earlyExitModal')).show();
+    });
+}
+
+async function submitEarlyExitRequest() {
+    const msg = document.getElementById('eeRequestMessage')?.value || '';
+    const res = await fetch('/edu/api/auth/early-exit.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'request_pin', message: msg })
+    }).then(r => r.json());
+    const box = document.getElementById('eeAlertBox');
+    if (res.success) {
+        box.innerHTML = `<div class="alert alert-success py-2 px-3 small mb-0">${res.message}</div>`;
+        refreshEarlyExitState();
+    } else {
+        box.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">${res.message || 'Could not send request.'}</div>`;
+    }
+}
+
+async function verifyEarlyExitPin() {
+    const pin = (document.getElementById('eePinInput')?.value || '').trim();
+    const res = await fetch('/edu/api/auth/early-exit.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify_pin_logout', pin: pin })
+    }).then(r => r.json());
+    const box = document.getElementById('eeAlertBox');
+    if (res.success && res.data && res.data.authorized) {
+        box.innerHTML = `<div class="alert alert-success py-2 px-3 small mb-0">PIN verified! Logging out...</div>`;
+        setTimeout(() => { location.href = res.data.redirect_url || '/edu/login.php?logged_out=1'; }, 600);
+    } else {
+        box.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">${res.message || 'Invalid PIN.'}</div>`;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    refreshEarlyExitState();
+    setInterval(() => {
+        if (window._earlyExitRemaining > 0) {
+            window._earlyExitRemaining--;
+            updateEarlyExitTimersUI();
+        }
+    }, 1000);
+    setInterval(() => { if (!document.hidden) refreshEarlyExitState(); }, 15000);
+
+    // Intercept Logout links before 15 minutes
+    document.querySelectorAll('a[href*="/edu/logout.php"]').forEach(a => {
+        a.addEventListener('click', (e) => {
+            if (window._earlyExitState && window._earlyExitState.is_restricted && window._earlyExitRemaining > 0) {
+                e.preventDefault();
+                openEarlyExitModal('request');
+            }
+        });
+    });
+
+    if (new URLSearchParams(location.search).get('early_exit_restricted') === '1') {
+        openEarlyExitModal('request');
+    }
+});
+</script>
+<?php endif; ?>
+
 <!-- EduSync Global App JS -->
 <script src="/edu/assets/js/app.js?v=20261206c"></script>
 <script>

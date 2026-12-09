@@ -1,10 +1,10 @@
 <?php
 /**
  * EduSync PIN Service
- * Handles Temporary 6-Digit PIN generation, rotation, expiration, and validation
+ * Handles Temporary 4-Digit PIN generation, rotation, expiration, and validation
  * 
  * Complies with Enhanced Attendance Specification:
- * - 6-digit PIN code randomly generated via random_int(100000, 999999)
+ * - 4-digit PIN code randomly generated via random_int(1000, 9999)
  * - Server-side authoritative generation and verification
  * - Time-limited with active expiration window
  * - Invalid after expiration or session conclusion
@@ -13,12 +13,12 @@
 class PINService {
 
     /**
-     * Generate a cryptographically secure 6-digit temporary PIN
-     * Never uses predictable sequences (e.g., 123456, 000000)
+     * Generate a cryptographically secure 4-digit temporary PIN
+     * Never uses predictable sequences (e.g., 1234, 0000)
      */
     public static function generatePIN(int $expirationSeconds = 60): array {
-        // Generate random 6-digit number between 100000 and 999999
-        $pin = (string)random_int(100000, 999999);
+        // Generate random 4-digit number between 1000 and 9999
+        $pin = (string)random_int(1000, 9999);
         
         $now = time();
         $expiresAtTimestamp = $now + $expirationSeconds;
@@ -44,10 +44,10 @@ class PINService {
         }
 
         $providedPin = trim((string)$providedPin);
-        if (strlen($providedPin) !== 6 || !ctype_digit($providedPin)) {
+        if (strlen($providedPin) !== 4 || !ctype_digit($providedPin)) {
             return [
                 'valid'  => false,
-                'reason' => 'Attendance PIN must be a valid 6-digit number.'
+                'reason' => 'Attendance PIN must be a valid 4-digit number.'
             ];
         }
 
@@ -67,7 +67,7 @@ class PINService {
         if (!hash_equals($expectedPin, $providedPin)) {
             return [
                 'valid'  => false,
-                'reason' => 'Incorrect attendance PIN. Please check the 6-digit PIN displayed on the board and try again.'
+                'reason' => 'Incorrect attendance PIN. Please check the 4-digit PIN displayed on the board and try again.'
             ];
         }
 

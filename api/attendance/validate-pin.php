@@ -19,7 +19,7 @@ $sessionIdentifier = $input['session_id'] ?? ($input['session_code'] ?? null);
 $pin = trim((string)($input['pin_code'] ?? ($input['pin'] ?? '')));
 
 if (empty($pin)) {
-    jsonResponse(false, 'Please enter a 6-digit attendance PIN.', [], 400);
+    jsonResponse(false, 'Please enter a 4-digit attendance PIN.', [], 400);
 }
 
 // Auto-detect active session if not passed

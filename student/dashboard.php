@@ -97,6 +97,40 @@ $studentActiveBooking = $bkStmt->fetch();
     </div>
 </div>
 
+<!-- 15-Minute Login Exit Restriction Timer Card -->
+<div class="card card-custom p-3 mb-4 border-0 shadow-sm" id="studentLoginTimerCard" style="background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%); border-left: 4px solid #f59e0b !important;">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-warning-subtle text-warning rounded-3 p-2 d-flex align-items-center justify-content-center" style="width:44px;height:44px;">
+                <i class="bi bi-hourglass-split fs-4" id="dashTimerIcon"></i>
+            </div>
+            <div>
+                <div class="small fw-bold text-uppercase text-muted" style="letter-spacing:0.04em;">
+                    LOGIN TIME: <span class="text-dark font-mono" id="dashLoginTime">--:--</span> &bull;
+                    MINIMUM LOGIN DURATION: <span class="text-dark" id="dashMinDuration">15 MINUTES</span>
+                </div>
+                <div class="fw-bold text-dark fs-6 mt-1">
+                    REMAINING TIME: <span class="font-mono text-danger fs-5" id="dashRemainingTimer">--:--</span>
+                    <span class="badge bg-warning text-dark ms-2" id="dashExitBadge">Logout Restricted</span>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2" id="dashEarlyExitActions">
+            <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="openEarlyExitModal('request')">
+                <i class="bi bi-send-fill me-1"></i>Request Mentor PIN
+            </button>
+            <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="openEarlyExitModal('pin')">
+                <i class="bi bi-key-fill me-1"></i>Enter Mentor PIN
+            </button>
+        </div>
+        <div class="d-none" id="dashNormalLogoutAction">
+            <a href="/edu/logout.php" class="btn btn-outline-danger btn-sm fw-semibold">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout Now
+            </a>
+        </div>
+    </div>
+</div>
+
 <!-- Mentor & Mentee Quick Access Card -->
 <div class="card card-custom p-3 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); border-left: 4px solid #10b981 !important;">
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">

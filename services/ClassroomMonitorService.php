@@ -2174,7 +2174,10 @@ class ClassroomMonitorService
                    ps.reentry_max_violations, ps.allow_student_reentry,
                    pf.title AS live_class_title,
                    sub.id AS subject_id, sub.subject_code, sub.subject_name,
-                   sec.name AS section_name,
+                   sec.id AS section_id, sec.name AS section_name,
+                   cls.id AS class_id, cls.name AS class_name,
+                   ay.id AS academic_year_id, ay.year_name,
+                   sem.semester_name,
                    fac.name AS faculty_name,
                    COALESCE(cr.classroom_name, cr.room_number, 'Virtual Room') AS classroom_name,
                    COALESCE(app_fac.name, app_u.username) AS approved_by_name
@@ -2184,6 +2187,9 @@ class ClassroomMonitorService
             JOIN students st ON lcp.student_id = st.id
             JOIN subjects sub ON ps.subject_id = sub.id
             JOIN sections sec ON ps.section_id = sec.id
+            LEFT JOIN classes cls ON sec.class_id = cls.id
+            LEFT JOIN academic_years ay ON sec.academic_year_id = ay.id
+            LEFT JOIN semesters sem ON sec.semester_id = sem.id
             JOIN faculty fac ON ps.faculty_id = fac.id
             LEFT JOIN classrooms cr ON ps.classroom_id = cr.id
             LEFT JOIN users app_u ON lcp.approved_by = app_u.id

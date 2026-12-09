@@ -4,6 +4,7 @@
  */
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/middleware/auth.php';
+require_once __DIR__ . '/services/StudentEarlyExitService.php';
 
 // Redirect if already logged in
 if (isLoggedIn()) {
@@ -59,7 +60,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($user['status'] !== 'active') {
                     $errorMessage = 'Your account has been deactivated. Please contact administrator.';
                 } else {
+                    $stuId = 0;
+                    if ($user['role_name'] === 'Student') {
+                        $stuStmt = $db->prepare("SELECT id FROM students WHERE user_id = ? LIMIT 1");
+                        $stuStmt->execute([(int)$user['id']]);
+                        $stuId = (int)$stuStmt->fetchColumn();
+                    }
                     loginUser($user);
+                    if ($stuId > 0) {
+                        $eeRes = StudentEarlyExitService::startLoginSession($stuId, session_id());
+                        $_SESSION['student_login_session_id'] = $eeRes['login_session_id'];
+                    }
                     $targetPath = strtolower($user['role_name']);
                     header("Location: /edu/{$targetPath}/dashboard.php");
                     exit;
@@ -73,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$lockedState = null;
 $pageTitle = 'Sign In - EduSync Platform';
 ?>
 <!DOCTYPE html>
@@ -143,6 +155,178 @@ $pageTitle = 'Sign In - EduSync Platform';
 </head>
 <body>
 
+<?php if ($lockedState):
+    $lStu = $lockedState['student'] ?? [];
+    $lLock = $lockedState['lock'] ?? [];
+    $lMentor = $lockedState['mentor'] ?? null;
+    $lReq = $lockedState['latest_request'] ?? null;
+    $lMsgs = $lockedState['messages'] ?? [];
+    $lPin = $lockedState['active_pin_info'] ?? null;
+    $reqStatus = $lReq['request_status'] ?? 'NOT_REQUESTED';
+?>
+<div class="login-card" style="max-width: 560px;">
+    <div class="login-header pb-2">
+        <div class="d-inline-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-circle mb-3" style="width: 64px; height: 64px;">
+            <i class="bi bi-shield-lock-fill fs-2"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-1">Account Locked – Mentor Approval Required</h4>
+        <p class="text-muted small mb-0">You logged out before completing <?= (int)($lockedState['policy']['min_login_minutes'] ?? 15) ?> minutes of your login session.</p>
+    </div>
+
+    <div class="login-body pt-2">
+        <div id="lockAlertBox" class="mb-3"></div>
+
+        <div class="bg-light border rounded-3 p-3 mb-3 small">
+            <div class="row g-2">
+                <div class="col-6"><span class="text-muted d-block">Student</span><strong><?= htmlspecialchars($lStu['name'] ?? '') ?> (<?= htmlspecialchars($lStu['register_number'] ?? '') ?>)</strong></div>
+                <div class="col-6"><span class="text-muted d-block">Lock Status</span><span class="badge bg-danger"><?= htmlspecialchars($lLock['lock_status'] ?? 'LOCKED_PENDING_MENTOR_PIN') ?></span></div>
+                <div class="col-6"><span class="text-muted d-block">Previous Login Time</span><strong class="font-mono"><?= !empty($lLock['last_login_at']) ? date('d M, h:i A', strtotime($lLock['last_login_at'])) : '—' ?></strong></div>
+                <div class="col-6"><span class="text-muted d-block">Early Logout Time</span><strong class="font-mono"><?= !empty($lLock['early_logout_at']) ? date('d M, h:i A', strtotime($lLock['early_logout_at'])) : '—' ?></strong></div>
+                <div class="col-6"><span class="text-muted d-block">Assigned Mentor</span><strong><?= htmlspecialchars($lMentor['mentor_name'] ?? 'Not Assigned (Contact HOD)') ?></strong></div>
+                <div class="col-6"><span class="text-muted d-block">Unlock Request Status</span><span id="lockReqStatusBadge" class="badge bg-warning text-dark"><?= htmlspecialchars($reqStatus) ?></span></div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <button type="button" class="btn btn-primary btn-sm flex-fill fw-semibold" onclick="toggleLockSection('requestPinBox')">
+                <i class="bi bi-send-fill me-1"></i>Request Unlock PIN
+            </button>
+            <button type="button" class="btn btn-success btn-sm flex-fill fw-semibold" onclick="toggleLockSection('enterPinBox')">
+                <i class="bi bi-key-fill me-1"></i>Enter 4-Digit PIN
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" onclick="refreshLockStatus()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Check Request Status
+            </button>
+        </div>
+
+        <!-- Request Unlock PIN Composer -->
+        <div id="requestPinBox" class="border rounded-3 p-3 mb-3 bg-white <?= $lReq ? 'd-none' : '' ?>">
+            <label class="form-label small fw-bold text-dark">Message to Assigned Mentor</label>
+            <textarea id="unlockRequestMessage" class="form-control form-control-sm mb-2" rows="3"><?= htmlspecialchars(StudentLoginLockService::DEFAULT_REQUEST_MESSAGE) ?></textarea>
+            <button type="button" id="btnSendUnlockReq" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="submitUnlockRequest()">
+                <i class="bi bi-send me-1"></i>Send Unlock PIN Request to Mentor
+            </button>
+        </div>
+
+        <!-- Enter 4-Digit Mentor Unlock PIN -->
+        <div id="enterPinBox" class="border rounded-3 p-3 mb-3 bg-white <?= ($lReq && in_array($reqStatus, ['PIN_SENT', 'PIN_GENERATED'], true)) ? '' : 'd-none' ?>">
+            <h6 class="fw-bold text-dark mb-1">Enter Mentor Unlock PIN</h6>
+            <p class="text-muted small mb-2">Enter the 4-digit PIN sent by your assigned mentor.</p>
+            <div class="input-group mb-2">
+                <input type="text" id="mentorUnlockPinInput" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" class="form-control form-control-lg text-center font-mono fw-bold" placeholder="••••" style="letter-spacing: 0.4em;">
+                <button type="button" id="btnVerifyUnlockPin" class="btn btn-success fw-bold px-4" onclick="verifyUnlockPin()">Verify PIN</button>
+            </div>
+            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="submitUnlockRequest()">Request New PIN</button>
+        </div>
+
+        <!-- Private Mentor Conversation (Shows Mentor's 4-Digit PIN Message Privately) -->
+        <div id="mentorMessagesBox" class="border rounded-3 p-3 mb-3 bg-light <?= empty($lMsgs) ? 'd-none' : '' ?>">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="small text-dark"><i class="bi bi-chat-dots-fill text-primary me-1"></i>Private Mentor Messages</strong>
+                <span class="badge bg-info-subtle text-info-emphasis" id="pinExpiryInfo">
+                    <?= ($lPin && $lPin['pin_status'] === 'ACTIVE') ? 'PIN Expires: ' . date('h:i A', strtotime($lPin['expires_at'])) : '' ?>
+                </span>
+            </div>
+            <div id="mentorMessagesList" class="d-flex flex-column gap-2" style="max-height: 180px; overflow-y: auto;">
+                <?php foreach ($lMsgs as $m): ?>
+                    <div class="p-2 rounded border bg-white small <?= $m['is_pin_delivery'] ? 'border-success bg-success-subtle' : '' ?>">
+                        <div class="d-flex justify-content-between text-muted" style="font-size: 0.72rem;">
+                            <strong><?= htmlspecialchars($m['sender_role']) ?></strong>
+                            <span><?= date('h:i A', strtotime($m['created_at'])) ?></span>
+                        </div>
+                        <div class="mt-1" style="white-space: pre-line;"><?= htmlspecialchars($m['message_text']) ?></div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="text-center small text-muted pt-2 border-top">
+            <a href="/edu/login.php?switch=1" onclick="fetch('/edu/api/auth/logout.php').then(()=>location.href='/edu/login.php');return false;" class="text-decoration-none">Use another account</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleLockSection(id) {
+    ['requestPinBox', 'enterPinBox'].forEach(boxId => {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        if (boxId === id) {
+            box.classList.remove('d-none');
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+            box.classList.add('d-none');
+        }
+    });
+    if (id === 'enterPinBox') {
+        document.getElementById('mentorUnlockPinInput')?.focus();
+    } else if (id === 'requestPinBox') {
+        document.getElementById('unlockRequestMessage')?.focus();
+    }
+}
+function showLockAlert(msg, type = 'info') {
+    document.getElementById('lockAlertBox').innerHTML = `<div class="alert alert-${type} py-2 px-3 small mb-0">${msg}</div>`;
+}
+async function submitUnlockRequest() {
+    const msg = document.getElementById('unlockRequestMessage')?.value || '';
+    const res = await fetch('/edu/api/auth/login-lock.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'request_pin', message: msg })
+    }).then(r => r.json());
+    if (res.success) {
+        showLockAlert(res.message, 'success');
+        refreshLockStatus();
+    } else {
+        showLockAlert(res.message || 'Could not submit request.', 'danger');
+    }
+}
+async function refreshLockStatus() {
+    const res = await fetch('/edu/api/auth/login-lock.php?action=status').then(r => r.json());
+    if (!res.success || !res.data) return;
+    const d = res.data;
+    if (!d.is_locked) {
+        location.href = '/edu/login.php';
+        return;
+    }
+    if (d.latest_request) {
+        document.getElementById('lockReqStatusBadge').textContent = d.latest_request.request_status;
+    }
+    const msgs = d.messages || [];
+    const msgBox = document.getElementById('mentorMessagesBox');
+    const list = document.getElementById('mentorMessagesList');
+    if (msgs.length > 0 && msgBox && list) {
+        msgBox.classList.remove('d-none');
+        list.innerHTML = msgs.map(m => `
+            <div class="p-2 rounded border bg-white small ${m.is_pin_delivery == 1 ? 'border-success bg-success-subtle' : ''}">
+                <div class="d-flex justify-content-between text-muted" style="font-size:0.72rem;">
+                    <strong>${m.sender_role}</strong><span>${m.created_at}</span>
+                </div>
+                <div class="mt-1" style="white-space: pre-line;">${m.message_text.replace(/</g,'&lt;')}</div>
+            </div>
+        `).join('');
+    }
+    if (d.active_pin_info && d.active_pin_info.pin_status === 'ACTIVE') {
+        document.getElementById('pinExpiryInfo').textContent = 'PIN Expires: ' + d.active_pin_info.expires_at;
+        document.getElementById('enterPinBox').classList.remove('d-none');
+    }
+}
+async function verifyUnlockPin() {
+    const pin = (document.getElementById('mentorUnlockPinInput')?.value || '').trim();
+    const res = await fetch('/edu/api/auth/login-lock.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify_pin', pin: pin })
+    }).then(r => r.json());
+    if (res.success) {
+        showLockAlert('Account unlocked! Redirecting to normal login...', 'success');
+        setTimeout(() => { location.href = '/edu/login.php'; }, 900);
+    } else {
+        showLockAlert(res.message || 'Invalid PIN.', 'danger');
+    }
+}
+</script>
+<?php else: ?>
 <div class="login-card">
     <div class="login-header">
         <a href="/edu/" class="d-inline-flex align-items-center gap-2 mb-3 text-decoration-none">
@@ -233,6 +417,7 @@ $pageTitle = 'Sign In - EduSync Platform';
         </div>
     </div>
 </div>
+<?php endif; ?>
 
 <script>
 function togglePass() {

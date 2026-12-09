@@ -63,7 +63,7 @@ $role = $currentUser['role_name'] ?? 'User';
                     <li><a class="dropdown-item rounded small" href="/edu/student/profile.php"><i class="bi bi-person me-2"></i>View Profile</a></li>
                     <li><a class="dropdown-item rounded small" href="/edu/student/performance.php"><i class="bi bi-speedometer2 me-2"></i>My Performance</a></li>
                 <?php elseif ($role === 'Faculty'): ?>
-                    <li><a class="dropdown-item rounded small" href="/edu/faculty/dashboard.php"><i class="bi bi-person-workspace me-2"></i>View Profile / Desk</a></li>
+                    <li><a class="dropdown-item rounded small" href="/edu/faculty/profile.php"><i class="bi bi-person-workspace me-2"></i>View Profile / Desk</a></li>
                     <li><a class="dropdown-item rounded small" href="/edu/faculty/mentor.php"><i class="bi bi-person-heart me-2"></i>Mentor &amp; Mentee</a></li>
                 <?php elseif ($role === 'Admin'): ?>
                     <li><a class="dropdown-item rounded small" href="/edu/admin/settings.php"><i class="bi bi-gear me-2"></i>Account Settings</a></li>

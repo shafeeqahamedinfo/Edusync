@@ -1463,8 +1463,7 @@ async function handleResourceUpload(e) {
 }
 </script>
 
-<?php endif; ?>
-
+<?php if (!$isSessionEnded): ?>
 <!-- Live Classroom Student Log & Re-entry Approvals (Embedded in Broadcast Console) -->
 <div class="card card-custom p-4 mt-4 mb-4 shadow-sm border-0" id="liveClassroomMonitoringSection">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 mb-3 pb-2 border-bottom">
@@ -1558,6 +1557,7 @@ async function handleResourceUpload(e) {
         </table>
     </div>
 </div>
+<?php endif; ?>
 
 <!-- Modal: Read-Only Violation History -->
 <div class="modal fade" id="violationHistoryModal" tabindex="-1" aria-hidden="true">
@@ -2190,4 +2190,5 @@ document.addEventListener('DOMContentLoaded', () => {
 <?php endif; ?>
 </script>
 
+<?php endif; ?>
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

@@ -41,7 +41,7 @@ $role = $currentUser['role_name'] ?? 'Guest';
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Custom Design Tokens & Dashboard Styles -->
-    <link rel="stylesheet" href="/edu/assets/css/style.css?v=20261206b">
+    <link rel="stylesheet" href="/edu/assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="/edu/assets/css/dashboard.css?v=20261206b">
     <link rel="stylesheet" href="/edu/assets/css/responsive.css?v=20261206b">
     <link rel="stylesheet" href="/edu/assets/css/timetable-grid.css?v=20261206b">

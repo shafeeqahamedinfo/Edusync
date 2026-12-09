@@ -41,12 +41,12 @@ $student3Id = 3; // Liam Chen
 // -------------------------------------------------------------
 // [Test 1] PIN Generation & Cryptographic Randomness (Section 4 & 13)
 // -------------------------------------------------------------
-echo "[Test 1] Testing Server-Side 6-Digit PIN Generation & Expiration...\n";
+echo "[Test 1] Testing Server-Side 4-Digit PIN Generation & Expiration...\n";
 $pinData = PINService::generatePIN(60);
-assert(strlen($pinData['pin']) === 6, "PIN must be exactly 6 characters");
+assert(strlen($pinData['pin']) === 4, "PIN must be exactly 4 characters");
 assert(ctype_digit($pinData['pin']), "PIN must be all digits");
 $pinInt = (int)$pinData['pin'];
-assert($pinInt >= 100000 && $pinInt <= 999999, "PIN must be between 100000 and 999999");
+assert($pinInt >= 1000 && $pinInt <= 9999, "PIN must be between 1000 and 9999");
 echo "  -> Generated Secure PIN: {$pinData['pin']} (Expires in: {$pinData['expiration_seconds']}s)\n";
 
 // Validate PIN matching
@@ -54,7 +54,7 @@ $checkMatch = PINService::validatePIN($pinData['pin'], $pinData['pin'], $pinData
 assert($checkMatch['valid'] === true, "Valid PIN must match");
 
 // Validate incorrect PIN rejection
-$wrongPin = ($pinInt === 999999) ? "100000" : (string)($pinInt + 1);
+$wrongPin = ($pinInt === 9999) ? "1000" : (string)($pinInt + 1);
 $checkWrong = PINService::validatePIN($pinData['pin'], $wrongPin, $pinData['expires_at']);
 assert($checkWrong['valid'] === false, "Incorrect PIN must be rejected");
 

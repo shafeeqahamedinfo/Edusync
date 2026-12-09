@@ -54,7 +54,7 @@ $longitude = isset($input['longitude']) ? (float)$input['longitude'] : null;
 $accuracy  = isset($input['accuracy']) ? (float)$input['accuracy'] : (isset($input['gps_accuracy']) ? (float)$input['gps_accuracy'] : null);
 
 if (empty($token) && empty($pin)) {
-    jsonResponse(false, 'Attendance credentials required. Please scan the QR code or enter the 6-digit PIN.', [], 400);
+    jsonResponse(false, 'Attendance credentials required. Please scan the QR code or enter the 4-digit PIN.', [], 400);
 }
 
 if ($latitude === null || $longitude === null) {

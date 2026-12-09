@@ -578,7 +578,7 @@ $sections = $db->query("SELECT * FROM sections ORDER BY name")->fetchAll();
                             <label class="card card-custom p-3 text-center border cursor-pointer h-100" id="cardMethodPIN" onclick="selectMethod('PIN')">
                                 <input type="radio" name="attendance_method" value="PIN" class="d-none">
                                 <i class="bi bi-key-fill text-warning fs-3 d-block mb-1"></i>
-                                <strong class="small d-block text-dark">6-Digit PIN</strong>
+                                <strong class="small d-block text-dark">4-Digit PIN</strong>
                                 <span class="text-muted" style="font-size: 0.72rem;">Secure temporary code</span>
                             </label>
                         </div>
@@ -678,12 +678,10 @@ $sections = $db->query("SELECT * FROM sections ORDER BY name")->fetchAll();
                             </button>
                         </div>
 
-                        <!-- 6-Digit PIN Display Box -->
+                        <!-- 4-Digit PIN Display Box -->
                         <div id="livePINBox" class="p-3 bg-dark text-white rounded-3 shadow-sm mb-3" style="display:none;">
-                            <span class="badge bg-warning text-dark mb-2 fw-bold">6-Digit Temporary PIN</span>
+                            <span class="badge bg-warning text-dark mb-2 fw-bold">4-Digit Temporary PIN</span>
                             <div class="d-flex justify-content-center align-items-center my-2" id="livePINContainer">
-                                <span class="pin-display-box">-</span>
-                                <span class="pin-display-box">-</span>
                                 <span class="pin-display-box">-</span>
                                 <span class="pin-display-box">-</span>
                                 <span class="pin-display-box">-</span>
