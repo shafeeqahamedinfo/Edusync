@@ -85,10 +85,10 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $currentDate)) {
         <p class="text-muted mb-0 small mt-1">Institution-wide period attendance monitoring, faculty submission compliance, and audited corrections.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="/edu/admin/reports.php" class="btn btn-outline-primary btn-sm fw-semibold">
+        <a href="<?= APP_BASE_PATH ?>/admin/reports.php" class="btn btn-outline-primary btn-sm fw-semibold">
             <i class="bi bi-file-earmark-bar-graph me-1"></i>Attendance Reports
         </a>
-        <a href="/edu/api/attendance/export-csv.php?type=student" class="btn btn-outline-success btn-sm fw-semibold">
+        <a href="<?= APP_BASE_PATH ?>/api/attendance/export-csv.php?type=student" class="btn btn-outline-success btn-sm fw-semibold">
             <i class="bi bi-file-earmark-excel me-1"></i>Export CSV
         </a>
     </div>
@@ -498,7 +498,7 @@ async function applyFilters() {
     const sub = document.getElementById('filterSubject').value;
     const fac = document.getElementById('filterFaculty').value;
 
-    let url = `/edu/api/attendance/admin-overview.php?date=${encodeURIComponent(date)}`;
+    let url = `/api/attendance/admin-overview.php?date=${encodeURIComponent(date)}`;
     if (dept) url += `&department_id=${encodeURIComponent(dept)}`;
     if (cls)  url += `&class_id=${encodeURIComponent(cls)}`;
     if (sec)  url += `&section_id=${encodeURIComponent(sec)}`;
@@ -747,7 +747,7 @@ async function openSessionDetailModal(sessionId) {
     modal.show();
 
     try {
-        const res = await EduSync.api(`/edu/api/attendance/sessions.php?action=roster&session_id=${sessionId}`);
+        const res = await EduSync.api(`/api/attendance/sessions.php?action=roster&session_id=${sessionId}`);
         if (res.success && res.data) {
             const s = res.data.session;
             const roster = res.data.roster;
@@ -852,7 +852,7 @@ async function submitCorrectionConfirmed() {
     btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Saving...`;
 
     try {
-        const res = await EduSync.api('/edu/api/attendance/submit.php', 'POST', {
+        const res = await EduSync.api('/api/attendance/submit.php', 'POST', {
             session_id: pendingCorrection.sessionId,
             student_id: pendingCorrection.studentId,
             status: pendingCorrection.newStatus,
@@ -883,7 +883,7 @@ async function loadAuditHistory() {
     tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading correction history...</td></tr>`;
 
     try {
-        const res = await EduSync.api('/edu/api/attendance/sessions.php?action=corrections&limit=100');
+        const res = await EduSync.api('/api/attendance/sessions.php?action=corrections&limit=100');
         if (res.success && Array.isArray(res.data)) {
             if (res.data.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No attendance corrections logged yet.</td></tr>`;

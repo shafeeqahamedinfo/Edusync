@@ -13,10 +13,10 @@ requireRole('Admin');
         <p class="text-muted mb-0">Multi-dimensional period-wise compliance registers, shortage analysis, and verifiable audit reports.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="/edu/admin/academic-reports.php" class="btn btn-primary btn-sm shadow-sm">
+        <a href="<?= APP_BASE_PATH ?>/admin/academic-reports.php" class="btn btn-primary btn-sm shadow-sm">
             <i class="bi bi-file-earmark-bar-graph me-1"></i>Academic Intelligence Reports
         </a>
-        <a href="/edu/admin/attendance.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/admin/attendance.php" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-clock-history me-1"></i>Period Hub
         </a>
         <button class="btn btn-outline-dark btn-sm" onclick="window.print()">
@@ -422,7 +422,7 @@ async function applyReportFilters() {
 
     try {
         const q = buildQueryParams();
-        const res = await EduSync.api(`/edu/api/attendance/reports.php?${q}`);
+        const res = await EduSync.api(`/api/attendance/reports.php?${q}`);
         if (!res.success || !res.data) {
             tbody.innerHTML = `<tr><td colspan="12" class="text-center py-5 text-danger">${res.message || 'Error generating report'}</td></tr>`;
             return;
@@ -918,7 +918,7 @@ function formatReportTitle(type) {
 
 function exportReportCSV() {
     const q = buildQueryParams();
-    window.location.href = `/edu/api/attendance/export-csv.php?${q}`;
+    window.location.href = (window.APP_BASE || '') + `/api/attendance/export-csv.php?${q}`;
 }
 
 function escapeHtml(str) {

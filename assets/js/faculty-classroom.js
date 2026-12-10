@@ -97,7 +97,7 @@ class FacultyInteractiveClassroom {
 
     async pollEvents() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/events.php?session_id=${this.sessionId}&last_event_id=${this.lastEventId}`);
+            const res = await EduSync.api(`/api/classroom/events.php?session_id=${this.sessionId}&last_event_id=${this.lastEventId}`);
             if (res.success && res.data) {
                 const data = res.data;
                 this.lastEventId = data.last_event_id;
@@ -180,7 +180,7 @@ class FacultyInteractiveClassroom {
 
     async loadSessionState() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/state.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/state.php?session_id=${this.sessionId}`);
             if (res.success && res.data) {
                 const s = res.data;
                 this.currentSlide = s.current_slide;
@@ -257,7 +257,7 @@ class FacultyInteractiveClassroom {
         }
 
         try {
-            const res = await EduSync.api('/edu/api/classroom/slide.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/slide.php', 'POST', {
                 session_id: this.sessionId,
                 action: action,
                 target_slide: targetSlide
@@ -313,7 +313,7 @@ class FacultyInteractiveClassroom {
                 badge.innerHTML = `<i class="bi bi-file-earmark-pdf text-danger me-1"></i>${this.fileName}`;
             }
             if (openTabBtn) {
-                openTabBtn.href = `/edu/${this.filePath}`;
+                openTabBtn.href = `/${this.filePath}`;
                 openTabBtn.style.display = 'inline-block';
             }
 
@@ -375,7 +375,7 @@ class FacultyInteractiveClassroom {
         if (loader) loader.style.display = 'flex';
 
         try {
-            const pdfUrl = filePath.startsWith('/') || filePath.startsWith('http') ? filePath : `/edu/${filePath}`;
+            const pdfUrl = filePath.startsWith('/') || filePath.startsWith('http') ? filePath : `/${filePath}`;
             const loadingTask = window.pdfjsLib.getDocument({
                 url: pdfUrl,
                 cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
@@ -580,7 +580,7 @@ class FacultyInteractiveClassroom {
 
     async resumeSession() {
         try {
-            const res = await EduSync.api('/edu/api/classroom/resume.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/resume.php', 'POST', {
                 session_id: this.sessionId
             });
             if (res.success && res.data) {
@@ -598,7 +598,7 @@ class FacultyInteractiveClassroom {
 
     async switchDeck(presentationId) {
         try {
-            const res = await EduSync.api('/edu/api/classroom/switch-deck.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/switch-deck.php', 'POST', {
                 session_id: this.sessionId,
                 presentation_id: presentationId
             });
@@ -624,7 +624,7 @@ class FacultyInteractiveClassroom {
 
                 const openTabBtn = document.getElementById('btn-open-doc-tab');
                 if (openTabBtn) {
-                    openTabBtn.href = `/edu/${this.filePath}`;
+                    openTabBtn.href = `/${this.filePath}`;
                     openTabBtn.style.display = this.filePath ? 'inline-block' : 'none';
                 }
 
@@ -649,7 +649,7 @@ class FacultyInteractiveClassroom {
         }
 
         try {
-            const res = await EduSync.api(`/edu/api/classroom/slides.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/slides.php?session_id=${this.sessionId}`);
             const drawer = document.getElementById('slides-thumbnails-drawer');
             const jumpSelect = document.getElementById('jump-slide-select');
 
@@ -747,7 +747,7 @@ class FacultyInteractiveClassroom {
         }
 
         // Notify server
-        EduSync.api('/edu/api/classroom/permission.php', 'POST', {
+        EduSync.api('/api/classroom/permission.php', 'POST', {
             session_id: this.sessionId,
             action: 'whiteboard',
             value: this.isWhiteboardMode
@@ -825,7 +825,7 @@ class FacultyInteractiveClassroom {
             tool: this.wbTool
         };
 
-        EduSync.api('/edu/api/classroom/whiteboard.php', 'POST', {
+        EduSync.api('/api/classroom/whiteboard.php', 'POST', {
             session_id: this.sessionId,
             action: 'stroke',
             stroke: strokeData
@@ -881,7 +881,7 @@ class FacultyInteractiveClassroom {
         if (!this.canvas) return;
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         if (broadcast) {
-            EduSync.api('/edu/api/classroom/whiteboard.php', 'POST', {
+            EduSync.api('/api/classroom/whiteboard.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'clear'
             });
@@ -892,7 +892,7 @@ class FacultyInteractiveClassroom {
     async saveWhiteboardSnapshot() {
         try {
             const dataUrl = this.canvas.toDataURL('image/png');
-            const res = await EduSync.api('/edu/api/classroom/whiteboard.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/whiteboard.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'save_snapshot',
                 slide_number: this.currentSlide,
@@ -910,7 +910,7 @@ class FacultyInteractiveClassroom {
     // 4. Questions & Doubt Clearance
     async loadQuestions() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/questions.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/questions.php?session_id=${this.sessionId}`);
             const listEl = document.getElementById('faculty-questions-list');
             const badgeEl = document.getElementById('unanswered-questions-badge');
 
@@ -977,7 +977,7 @@ class FacultyInteractiveClassroom {
         }
 
         try {
-            const res = await EduSync.api('/edu/api/classroom/questions.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/questions.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'answer',
                 question_id: qId,
@@ -996,7 +996,7 @@ class FacultyInteractiveClassroom {
 
     async togglePinQuestion(qId, pinned) {
         try {
-            await EduSync.api('/edu/api/classroom/questions.php', 'POST', {
+            await EduSync.api('/api/classroom/questions.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'pin',
                 question_id: qId,
@@ -1011,7 +1011,7 @@ class FacultyInteractiveClassroom {
     // 5. Live Polls & Interactive Quizzes
     async createPoll(formData) {
         try {
-            const res = await EduSync.api('/edu/api/classroom/polls.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/polls.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'create',
                 question: formData.question,
@@ -1094,7 +1094,7 @@ class FacultyInteractiveClassroom {
 
     async closeActivePoll(pollId) {
         try {
-            const res = await EduSync.api('/edu/api/classroom/polls.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/polls.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'close',
                 poll_id: pollId
@@ -1110,7 +1110,7 @@ class FacultyInteractiveClassroom {
 
     async confirmQuizScores(pollId) {
         try {
-            const res = await EduSync.api('/edu/api/classroom/polls.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/polls.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'confirm_scores',
                 poll_id: pollId
@@ -1126,7 +1126,7 @@ class FacultyInteractiveClassroom {
     // 6. Moderated Class Chat
     async loadChatMessages() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/chat.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/chat.php?session_id=${this.sessionId}`);
             const feed = document.getElementById('classroom-chat-feed');
             if (res.success && Array.isArray(res.data.messages) && feed) {
                 feed.innerHTML = res.data.messages.map(m => this.renderChatBubbleHtml(m)).join('');
@@ -1168,7 +1168,7 @@ class FacultyInteractiveClassroom {
         if (!text) return;
 
         try {
-            const res = await EduSync.api('/edu/api/classroom/chat.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/chat.php', 'POST', {
                 session_id: this.sessionId,
                 message: text
             });
@@ -1183,7 +1183,7 @@ class FacultyInteractiveClassroom {
 
     async moderateMessage(msgId) {
         try {
-            await EduSync.api('/edu/api/classroom/chat.php', 'POST', {
+            await EduSync.api('/api/classroom/chat.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'moderate',
                 message_id: msgId
@@ -1198,7 +1198,7 @@ class FacultyInteractiveClassroom {
     // 7. Participants, Raised Hands Queue & Collaborative Drawing
     async loadParticipants() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/participants.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/participants.php?session_id=${this.sessionId}`);
             const listEl = document.getElementById('participants-list-body');
             const handQueueEl = document.getElementById('raised-hands-queue');
 
@@ -1247,7 +1247,7 @@ class FacultyInteractiveClassroom {
 
     async toggleStudentDrawingPerm(studentId, permitted) {
         try {
-            await EduSync.api('/edu/api/classroom/permission.php', 'POST', {
+            await EduSync.api('/api/classroom/permission.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'participant_drawing',
                 student_id: studentId,
@@ -1261,7 +1261,7 @@ class FacultyInteractiveClassroom {
 
     async lowerAllHands() {
         try {
-            await EduSync.api('/edu/api/classroom/permission.php', 'POST', {
+            await EduSync.api('/api/classroom/permission.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'lower_hands'
             });
@@ -1275,7 +1275,7 @@ class FacultyInteractiveClassroom {
     // 8. Period Attendance Integration
     async openPeriodAttendance(method = 'QR', radius = 50) {
         try {
-            const res = await EduSync.api('/edu/api/classroom/attendance.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/attendance.php', 'POST', {
                 session_id: this.sessionId,
                 method: method,
                 radius: radius
@@ -1312,7 +1312,7 @@ class FacultyInteractiveClassroom {
                 }
 
                 // Notify backend
-                EduSync.api('/edu/api/classroom/webrtc.php', 'POST', {
+                EduSync.api('/api/classroom/webrtc.php', 'POST', {
                     session_id: this.sessionId,
                     action: 'toggle_share',
                     active: true
@@ -1346,7 +1346,7 @@ class FacultyInteractiveClassroom {
             slideEl.style.display = 'block';
         }
 
-        EduSync.api('/edu/api/classroom/webrtc.php', 'POST', {
+        EduSync.api('/api/classroom/webrtc.php', 'POST', {
             session_id: this.sessionId,
             action: 'toggle_share',
             active: false
@@ -1359,7 +1359,7 @@ class FacultyInteractiveClassroom {
     // 10. Resources Management
     async loadResources() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/resources.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/resources.php?session_id=${this.sessionId}`);
             const listEl = document.getElementById('classroom-resources-list');
             if (res.success && Array.isArray(res.data.resources) && listEl) {
                 if (res.data.resources.length === 0) {
@@ -1373,7 +1373,7 @@ class FacultyInteractiveClassroom {
                             <strong class="small text-dark">${r.title}</strong>
                             <small class="text-muted d-block">${r.created_at}</small>
                         </div>
-                        <a href="/edu/${r.file_path}" target="_blank" class="btn btn-sm btn-outline-primary" download>
+                        <a href="/${r.file_path}" target="_blank" class="btn btn-sm btn-outline-primary" download>
                             <i class="bi bi-download"></i>
                         </a>
                     </div>
@@ -1387,7 +1387,7 @@ class FacultyInteractiveClassroom {
     // 11. Lifecycle: Pause & End
     async togglePause() {
         try {
-            const res = await EduSync.api('/edu/api/classroom/pause.php', 'POST', { session_id: this.sessionId });
+            const res = await EduSync.api('/api/classroom/pause.php', 'POST', { session_id: this.sessionId });
             if (res.success && res.data) {
                 this.updateStatusBadge(res.data.status);
                 EduSync.toast(`Session is now ${res.data.status}`, 'info');
@@ -1403,11 +1403,11 @@ class FacultyInteractiveClassroom {
         }
 
         try {
-            const res = await EduSync.api('/edu/api/classroom/end.php', 'POST', { session_id: this.sessionId });
+            const res = await EduSync.api('/api/classroom/end.php', 'POST', { session_id: this.sessionId });
             if (res.success) {
                 EduSync.toast('Classroom ended! Attendance calculated automatically from GPS & participation.', 'success');
                 setTimeout(() => {
-                    window.location.href = `/edu/faculty/start-classroom.php?session_id=${this.sessionId}&attendance_summary=1`;
+                    window.location.href = `/faculty/start-classroom.php?session_id=${this.sessionId}&attendance_summary=1`;
                 }, 700);
             }
         } catch (err) {
@@ -1418,7 +1418,7 @@ class FacultyInteractiveClassroom {
     renderJoinQR() {
         const qrContainer = document.getElementById('classroom-join-qr-code');
         if (qrContainer && typeof QRCode !== 'undefined') {
-            const joinUrl = window.location.origin + `/edu/student/join-classroom.php?code=${this.sessionCode}`;
+            const joinUrl = window.location.origin + `/student/join-classroom.php?code=${this.sessionCode}`;
             new QRCode(qrContainer, {
                 text: joinUrl,
                 width: 190,

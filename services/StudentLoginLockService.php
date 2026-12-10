@@ -390,7 +390,7 @@ class StudentLoginLockService
                 "{$stuRow['name']} ({$stuRow['register_number']}) logged out before 15 minutes and requested a 4-digit unlock PIN.",
                 'warning',
                 'MENTOR_UNLOCK_REQUEST',
-                '/edu/faculty/mentor.php'
+                '/faculty/mentor.php'
             );
         } catch (Throwable $e) {}
 
@@ -560,7 +560,7 @@ class StudentLoginLockService
                     'Your mentor has sent a 4-digit unlock PIN to your private unlock message conversation.',
                     'info',
                     'MENTOR_UNLOCK_PIN_SENT',
-                    '/edu/login.php?locked=1'
+                    '/login.php?locked=1'
                 );
             }
         } catch (Throwable $e) {}

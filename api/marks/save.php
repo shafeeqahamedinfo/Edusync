@@ -50,7 +50,7 @@ try {
     $sStmt->execute([$studentId]);
     $userId = $sStmt->fetchColumn();
     if ($userId) {
-        NotificationService::send((int)$userId, 'Internal Marks Updated', 'Your internal assessment marks for subject have been updated.', 'exams', 'high', '/edu/student/marks.php');
+        NotificationService::send((int)$userId, 'Internal Marks Updated', 'Your internal assessment marks for subject have been updated.', 'exams', 'high', '/student/marks.php');
     }
 
     logAudit($user['id'], 'SAVE_INTERNAL_MARKS', 'internal_marks', $studentId, "Updated marks for student #$studentId, subject #$subjectId. Total: $total");

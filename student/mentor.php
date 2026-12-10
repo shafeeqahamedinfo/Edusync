@@ -13,7 +13,7 @@ $user = requireRole('Student');
         <p class="text-muted small mb-0">View your assigned faculty mentor, mentoring details, meeting history, and submit meeting requests.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="/edu/student/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+        <a href="<?= APP_BASE_PATH ?>/student/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
         <button type="button" class="btn btn-primary btn-sm" id="btnOpenReqModal" data-bs-toggle="modal" data-bs-target="#requestMeetingModal">
             <i class="bi bi-calendar-plus me-1"></i>Request a Meeting
         </button>
@@ -173,7 +173,7 @@ function esc(v) {
 
 async function loadStudentMentorData() {
     try {
-        const res = await fetch('/edu/api/mentor/student.php');
+        const res = await fetch('/api/mentor/student.php');
         const json = await res.json();
         if (!json.success) throw new Error(json.message || 'Failed to load data');
         const { student, mentor, meetings, requests } = json.data;
@@ -298,7 +298,7 @@ document.getElementById('requestMeetingForm').addEventListener('submit', async (
     const payload = Object.fromEntries(fd.entries());
     payload.action = 'request_meeting';
     try {
-        const res = await fetch('/edu/api/mentor/student.php', {
+        const res = await fetch('/api/mentor/student.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -345,8 +345,8 @@ function openStudentMeetingDetail(idx) {
             const loc = p.location_label || m.meeting_location || m.meeting_type;
             return `
             <div class="col-6 col-md-4">
-                <a href="/edu/api/mentor/photo.php?id=${p.id}" target="_blank" class="d-block position-relative rounded border overflow-hidden">
-                    <img src="/edu/api/mentor/photo.php?id=${p.id}" class="img-fluid" style="height:120px;width:100%;object-fit:cover;" alt="${esc(p.original_filename)}">
+                <a href="<?= APP_BASE_PATH ?>/api/mentor/photo.php?id=${p.id}" target="_blank" class="d-block position-relative rounded border overflow-hidden">
+                    <img src="<?= APP_BASE_PATH ?>/api/mentor/photo.php?id=${p.id}" class="img-fluid" style="height:120px;width:100%;object-fit:cover;" alt="${esc(p.original_filename)}">
                     <div class="position-absolute bottom-0 start-0 end-0 px-2 py-1 text-white text-truncate" style="background:rgba(15,23,42,0.75);font-size:0.68rem;">
                         <i class="bi bi-geo-alt-fill text-warning me-1"></i>${esc(loc)}
                     </div>

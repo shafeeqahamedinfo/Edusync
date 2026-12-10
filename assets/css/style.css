@@ -1,5 +1,4 @@
 /* EduSync Core Design System & Global Styles */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
     --primary: #1d4ed8;
@@ -127,7 +126,7 @@ a:hover {
 /* Metric / Stat Cards */
 .stat-card {
     position: relative;
-    padding: 1.5rem;
+    padding: 1.15rem 1.25rem;
     border-radius: var(--radius-md);
     background: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -142,21 +141,21 @@ a:hover {
 }
 
 .stat-card .stat-icon {
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.4rem;
+    font-size: 1.25rem;
 }
 
 .stat-card .stat-value {
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 2.2vw, 1.9rem);
     font-weight: 800;
     color: var(--text-primary);
     line-height: 1.1;
-    margin-top: 0.4rem;
+    margin-top: 0.35rem;
 }
 
 .stat-card .stat-label {
@@ -297,14 +296,16 @@ a:hover {
    EDUSYNC DARK MODE THEME ([data-theme="dark"])
    ========================================================================== */
 [data-theme="dark"] {
-    --bg-surface: #0b1120;
-    --bg-card: #111827;
+    --bg-surface: #0B1020;
+    --bg-card: #111B2C;
+    --sidebar-bg: #101A2D;
     --secondary-light: #1e293b;
-    --text-primary: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
-    --border-color: #1e293b;
-    --border-light: #1e293b;
+    --text-primary: #FFFFFF;
+    --text-secondary: #9CAFC7;
+    --text-muted: #9CAFC7;
+    --border-color: #253249;
+    --border-light: #253249;
+    --primary: #2453E6;
     color-scheme: dark;
 }
 
@@ -313,12 +314,18 @@ a:hover {
     color: var(--text-primary);
 }
 
-[data-theme="dark"] .app-header,
+[data-theme="dark"] .app-header {
+    background-color: #111827 !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
 [data-theme="dark"] footer.bg-white,
 [data-theme="dark"] .card,
 [data-theme="dark"] .card-custom,
 [data-theme="dark"] .stat-card,
 [data-theme="dark"] .period-card,
+[data-theme="dark"] .period-student-card,
 [data-theme="dark"] .class-tt-card,
 [data-theme="dark"] .method-choice-card,
 [data-theme="dark"] .fac-slot-card,
@@ -327,12 +334,57 @@ a:hover {
 [data-theme="dark"] .list-group-item,
 [data-theme="dark"] .tt-grid-wrapper,
 [data-theme="dark"] .weekly-timetable-wrapper,
+[data-theme="dark"] .timetable-grid-wrapper,
+[data-theme="dark"] .student-tt-header,
+[data-theme="dark"] .faculty-tt-header,
 [data-theme="dark"] .fac-grid-cell,
-[data-theme="dark"] .fac-period-label {
+[data-theme="dark"] .fac-period-label,
+[data-theme="dark"] .period-meta-cell,
+[data-theme="dark"] .period-header-col,
+[data-theme="dark"] .student-grid-cell,
+[data-theme="dark"] .timetable-weekly-table td,
+[data-theme="dark"] .tt-slot-card,
+[data-theme="dark"] .tt-mobile-card,
+[data-theme="dark"] .teaching-card,
+[data-theme="dark"] .student-period-card {
     background-color: var(--bg-card) !important;
     background-image: none !important;
     color: var(--text-primary) !important;
     border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .student-grid-cell.today-cell,
+[data-theme="dark"] .fac-grid-cell.today-cell {
+    background-color: rgba(37, 99, 235, 0.08) !important;
+}
+
+[data-theme="dark"] .student-period-card.is-live-now,
+[data-theme="dark"] .tt-slot-card.is-live-now,
+[data-theme="dark"] .teaching-card.is-current-teaching,
+[data-theme="dark"] .teaching-card.is-upcoming-teaching {
+    background-color: rgba(37, 99, 235, 0.16) !important;
+    border-color: #3b82f6 !important;
+}
+
+[data-theme="dark"] .free-period-box,
+[data-theme="dark"] .fac-free-period {
+    background-color: rgba(30, 41, 59, 0.45) !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .lunch-break-row td,
+[data-theme="dark"] .student-break-cell,
+[data-theme="dark"] .fac-break-cell {
+    background-color: rgba(245, 158, 11, 0.15) !important;
+    background-image: none !important;
+    color: #fcd34d !important;
+    border-color: #334155 !important;
+}
+
+[data-theme="dark"] .tt-slot-title,
+[data-theme="dark"] .tt-slot-meta {
+    color: #e2e8f0 !important;
 }
 
 [data-theme="dark"] .card-header,
@@ -381,6 +433,43 @@ a:hover {
     background-color: #1e293b !important;
     color: #e2e8f0 !important;
     border-color: #334155 !important;
+}
+
+[data-theme="dark"] .alert-info {
+    background-color: rgba(14, 165, 233, 0.15) !important;
+    border-color: rgba(14, 165, 233, 0.35) !important;
+    color: #bae6fd !important;
+}
+[data-theme="dark"] .alert-primary {
+    background-color: rgba(36, 83, 230, 0.18) !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+    color: #bfdbfe !important;
+}
+[data-theme="dark"] .alert-success {
+    background-color: rgba(16, 185, 129, 0.15) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    color: #a7f3d0 !important;
+}
+[data-theme="dark"] .alert-warning {
+    background-color: rgba(245, 158, 11, 0.15) !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+    color: #fde68a !important;
+}
+[data-theme="dark"] .alert-danger {
+    background-color: rgba(239, 68, 68, 0.15) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+    color: #fecaca !important;
+}
+[data-theme="dark"] .alert-secondary {
+    background-color: rgba(148, 163, 184, 0.15) !important;
+    border-color: rgba(148, 163, 184, 0.3) !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] #physicalQrBox,
+[data-theme="dark"] #classroom-join-qr-code,
+[data-theme="dark"] .dynamic-qr-box {
+    background-color: #ffffff !important;
 }
 
 [data-theme="dark"] .table,
@@ -521,14 +610,19 @@ a:hover {
     background-color: rgba(239, 68, 68, 0.18) !important;
     color: #fca5a5 !important;
 }
-[data-theme="dark"] .bg-secondary-subtle {
-    background-color: rgba(148, 163, 184, 0.18) !important;
-    color: #cbd5e1 !important;
+[data-theme="dark"] .bg-secondary-subtle,
+[data-theme="dark"] .bg-dark-subtle {
+    background-color: rgba(148, 163, 184, 0.2) !important;
+    color: #e2e8f0 !important;
 }
 
 [data-theme="dark"] .nav-pills .nav-link:not(.active),
-[data-theme="dark"] .nav-tabs .nav-link:not(.active) {
-    color: #cbd5e1;
+[data-theme="dark"] .nav-tabs .nav-link:not(.active),
+[data-theme="dark"] .day-pill-nav .nav-link:not(.active),
+[data-theme="dark"] .tt-day-pill:not(.active) {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
 }
 
 [data-theme="dark"] .nav-tabs {
@@ -544,6 +638,93 @@ a:hover {
 }
 [data-theme="dark"] .dropdown-item:hover {
     background-color: #1e293b;
+}
+
+/* ==========================================================================
+   PRINT TIMETABLE ONLY (@media print)
+   ========================================================================== */
+@media print {
+    @page {
+        size: landscape;
+        margin: 10mm;
+    }
+    html, body, [data-theme="dark"] body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .app-sidebar,
+    .app-header,
+    footer,
+    .mobile-bottom-nav,
+    .no-print,
+    .sidebar-backdrop,
+    #studentLoginTimerCard,
+    #earlyExitModal {
+        display: none !important;
+    }
+    .app-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        min-height: auto !important;
+    }
+    .content-body {
+        padding: 0 !important;
+    }
+    .tt-grid-wrapper,
+    .timetable-grid-wrapper {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+    }
+    .fac-grid-table,
+    .student-grid-table,
+    .timetable-weekly-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        font-size: 11px !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    .fac-grid-table th,
+    .student-grid-table th,
+    .fac-grid-table td,
+    .student-grid-table td {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #94a3b8 !important;
+        padding: 4px 6px !important;
+    }
+    .fac-grid-table thead th,
+    .student-grid-table thead th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+    }
+    .teaching-card,
+    .student-period-card,
+    .tt-slot-card,
+    .fac-free-period,
+    .free-period-box {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+    }
+    .teaching-card a,
+    .teaching-card .btn,
+    .student-period-card a,
+    .student-period-card .btn {
+        display: none !important;
+    }
+    .fac-break-cell,
+    .student-break-cell {
+        background: #fef3c7 !important;
+        color: #78350f !important;
+    }
 }
 
 /* ==========================================================================

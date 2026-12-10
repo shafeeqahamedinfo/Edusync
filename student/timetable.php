@@ -265,7 +265,7 @@ $livePresentation = $actPresStmt->fetch();
             <button class="btn btn-outline-dark btn-sm px-3 fw-semibold shadow-sm" onclick="window.print();">
                 <i class="bi bi-printer-fill me-1"></i>Print Timetable
             </button>
-            <a href="/edu/student/scan-attendance.php" class="btn btn-primary btn-sm px-3 shadow-sm fw-semibold">
+            <a href="<?= APP_BASE_PATH ?>/student/scan-attendance.php" class="btn btn-primary btn-sm px-3 shadow-sm fw-semibold">
                 <i class="bi bi-qr-code-scan me-1"></i>Scan Attendance
             </a>
         </div>
@@ -286,7 +286,7 @@ $livePresentation = $actPresStmt->fetch();
                     <div class="small text-white-50"><?= htmlspecialchars($livePresentation['subject_name']) ?> &bull; Instructor: <?= htmlspecialchars($livePresentation['faculty_name']) ?></div>
                 </div>
             </div>
-            <a href="/edu/student/classroom.php?session_id=<?= $livePresentation['id'] ?>" class="btn btn-light text-primary fw-bold btn-sm px-4 shadow">
+            <a href="/student/classroom.php?session_id=<?= $livePresentation['id'] ?>" class="btn btn-light text-primary fw-bold btn-sm px-4 shadow">
                 <i class="bi bi-display me-1"></i>Join Live Class
             </a>
         </div>

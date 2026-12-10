@@ -14,7 +14,7 @@ if (extension_loaded('zlib') && !ini_get('zlib.output_compression') && !headers_
 if (isLoggedIn() && empty($_GET['preview'])) {
     $user = getCurrentUser();
     $role = strtolower($user['role_name'] ?? 'student');
-    header("Location: /edu/{$role}/dashboard.php");
+    header("Location: " . APP_BASE_PATH . "/{$role}/dashboard.php");
     exit;
 }
 
@@ -954,7 +954,7 @@ $slideTitles = [
 <div class="deck-shell" id="deckShell">
     <!-- Header -->
     <header class="pres-header">
-        <a href="/edu/" class="brand-wrap" aria-label="EduSync Home">
+        <a href="<?= APP_BASE_PATH ?>/" class="brand-wrap" aria-label="EduSync Home">
             <div class="brand-logo"><i class="bi bi-mortarboard-fill"></i></div>
             <div class="brand-text">
                 <strong>EduSync</strong>
@@ -969,10 +969,10 @@ $slideTitles = [
             <button type="button" class="btn-pres btn-ghost" id="btnFullscreen" onclick="toggleFullscreen()" aria-label="Toggle Fullscreen">
                 <i class="bi bi-arrows-fullscreen" id="fsIcon"></i><span class="btn-label" id="fsLabel">Fullscreen</span>
             </button>
-            <a href="/edu/login.php" class="btn-pres btn-ghost keep-label hide-in-fs">
+            <a href="<?= APP_BASE_PATH ?>/login.php" class="btn-pres btn-ghost keep-label hide-in-fs">
                 <i class="bi bi-box-arrow-in-right"></i><span class="btn-label">Login</span>
             </a>
-            <a href="/edu/register.php" class="btn-pres btn-gold keep-label hide-in-fs">
+            <a href="<?= APP_BASE_PATH ?>/register.php" class="btn-pres btn-gold keep-label hide-in-fs">
                 <i class="bi bi-person-plus-fill"></i><span class="btn-label">Register</span>
             </a>
         </div>
@@ -1005,10 +1005,10 @@ $slideTitles = [
                             <button type="button" class="btn-pres btn-ghost keep-label" onclick="goToSlide(1)">
                                 <i class="bi bi-compass-fill"></i><span class="btn-label">Explore Platform</span>
                             </button>
-                            <a href="/edu/login.php" class="btn-pres btn-ghost keep-label">
+                            <a href="<?= APP_BASE_PATH ?>/login.php" class="btn-pres btn-ghost keep-label">
                                 <i class="bi bi-box-arrow-in-right"></i><span class="btn-label">Login</span>
                             </a>
-                            <a href="/edu/register.php" class="btn-pres btn-gold keep-label">
+                            <a href="<?= APP_BASE_PATH ?>/register.php" class="btn-pres btn-gold keep-label">
                                 <i class="bi bi-person-plus-fill"></i><span class="btn-label">Register</span>
                             </a>
                         </div>
@@ -1016,7 +1016,7 @@ $slideTitles = [
                     <div class="edu-window" style="box-shadow:0 22px 48px rgba(0,0,0,0.45);">
                         <div class="edu-win-chrome">
                             <div class="ui-dots"><i style="background:#ef4444;"></i><i style="background:#f59e0b;"></i><i style="background:#10b981;"></i></div>
-                            <span class="edu-url">localhost/edu/student/dashboard.php</span>
+                            <span class="edu-url">localhost/student/dashboard.php</span>
                             <span style="color:#5EEAD4; font-weight:700;"><i class="bi bi-broadcast"></i> LIVE</span>
                         </div>
                         <div class="edu-live-banner" style="padding:12px 14px;">
@@ -1212,7 +1212,7 @@ $slideTitles = [
                 <div class="edu-window">
                     <div class="edu-win-chrome">
                         <div class="ui-dots"><i style="background:#ef4444;"></i><i style="background:#f59e0b;"></i><i style="background:#10b981;"></i></div>
-                        <span class="edu-url">localhost/edu/student/dashboard.php</span>
+                        <span class="edu-url">localhost/student/dashboard.php</span>
                         <span style="color:#A7F3D0; font-weight:600;">Alex Johnson &bull; REG2026001</span>
                     </div>
                     <div class="edu-portal-grid">
@@ -1296,7 +1296,7 @@ $slideTitles = [
                     <div class="edu-window">
                         <div class="edu-win-chrome">
                             <div class="ui-dots"><i style="background:#ef4444;"></i><i style="background:#f59e0b;"></i><i style="background:#10b981;"></i></div>
-                            <span class="edu-url">localhost/edu/faculty/live-classroom.php</span>
+                            <span class="edu-url">localhost/faculty/live-classroom.php</span>
                             <span style="background:#DC2626; color:#fff; padding:2px 7px; border-radius:5px; font-size:0.65rem; font-weight:700;">End Session</span>
                         </div>
                         <div class="edu-live-banner">
@@ -1479,7 +1479,7 @@ $slideTitles = [
                 <div class="edu-window" style="margin-bottom:10px;">
                     <div class="edu-win-chrome">
                         <div class="ui-dots"><i style="background:#ef4444;"></i><i style="background:#f59e0b;"></i><i style="background:#10b981;"></i></div>
-                        <span class="edu-url">localhost/edu/faculty/attendance.php</span>
+                        <span class="edu-url">localhost/faculty/attendance.php</span>
                         <span style="color:#A5B4FC; font-weight:600;">Dr. Alan Turing &bull; Faculty</span>
                     </div>
                     <div style="padding:10px 14px; background:#F8FAFC;">
@@ -1526,7 +1526,7 @@ $slideTitles = [
                 <div class="edu-window" style="margin-bottom:12px;">
                     <div class="edu-win-chrome">
                         <div class="ui-dots"><i style="background:#ef4444;"></i><i style="background:#f59e0b;"></i><i style="background:#10b981;"></i></div>
-                        <span class="edu-url">localhost/edu/hod/live-classroom-monitoring.php</span>
+                        <span class="edu-url">localhost/hod/live-classroom-monitoring.php</span>
                         <span style="background:#2563EB; color:#fff; padding:2px 7px; border-radius:999px; font-size:0.62rem; font-weight:700;">HOD SCOPE (MONITOR ALL CLASSES)</span>
                     </div>
                     <div style="padding:10px 14px; background:#FFFFFF;">
@@ -1671,13 +1671,13 @@ $slideTitles = [
                     </p>
                     <div class="hero-tagline">&ldquo;Connecting Learning, Simplifying Academics.&rdquo;</div>
                     <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:16px;">
-                        <a href="/edu/login.php" class="btn-pres btn-teal keep-label">
+                        <a href="<?= APP_BASE_PATH ?>/login.php" class="btn-pres btn-teal keep-label">
                             <i class="bi bi-rocket-takeoff-fill"></i><span class="btn-label">Get Started</span>
                         </a>
-                        <a href="/edu/login.php" class="btn-pres btn-ghost keep-label">
+                        <a href="<?= APP_BASE_PATH ?>/login.php" class="btn-pres btn-ghost keep-label">
                             <i class="bi bi-box-arrow-in-right"></i><span class="btn-label">Login</span>
                         </a>
-                        <a href="/edu/register.php" class="btn-pres btn-gold keep-label">
+                        <a href="<?= APP_BASE_PATH ?>/register.php" class="btn-pres btn-gold keep-label">
                             <i class="bi bi-person-plus-fill"></i><span class="btn-label">Register</span>
                         </a>
                         <button type="button" class="btn-pres btn-ghost keep-label" onclick="goToSlide(0)">

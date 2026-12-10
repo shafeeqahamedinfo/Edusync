@@ -7,7 +7,7 @@ $role = $currentUser['role_name'] ?? 'User';
 ?>
 <header class="app-header">
     <div class="header-left">
-        <a href="/edu/<?= strtolower($role) ?>/dashboard.php" class="d-flex d-lg-none align-items-center gap-2 text-decoration-none me-1">
+        <a href="/<?= strtolower($role) ?>/dashboard.php" class="d-flex d-lg-none align-items-center gap-2 text-decoration-none me-1">
             <span class="brand-icon" style="width:30px;height:30px;font-size:0.95rem;"><i class="bi bi-mortarboard-fill"></i></span>
             <strong class="text-dark" style="font-size:0.95rem;">EduSync</strong>
         </a>
@@ -24,17 +24,17 @@ $role = $currentUser['role_name'] ?? 'User';
 
     <div class="header-right">
         <?php if ($role === 'Faculty'): ?>
-            <a href="/edu/faculty/start-attendance.php" class="btn btn-sm btn-primary d-none d-md-inline-flex align-items-center gap-1">
+            <a href="<?= APP_BASE_PATH ?>/faculty/start-attendance.php" class="btn btn-sm btn-primary d-none d-md-inline-flex align-items-center gap-1">
                 <i class="bi bi-qr-code"></i><span>Start QR</span>
             </a>
-            <a href="/edu/faculty/start-classroom.php" class="btn btn-sm btn-outline-primary d-none d-lg-inline-flex align-items-center gap-1">
+            <a href="<?= APP_BASE_PATH ?>/faculty/start-classroom.php" class="btn btn-sm btn-outline-primary d-none d-lg-inline-flex align-items-center gap-1">
                 <i class="bi bi-broadcast"></i><span>Start Classroom</span>
             </a>
         <?php elseif ($role === 'Student'): ?>
-            <a href="/edu/student/scan-attendance.php" class="btn btn-sm btn-primary d-none d-md-inline-flex align-items-center gap-1">
+            <a href="<?= APP_BASE_PATH ?>/student/scan-attendance.php" class="btn btn-sm btn-primary d-none d-md-inline-flex align-items-center gap-1">
                 <i class="bi bi-qr-code-scan"></i><span>Scan QR</span>
             </a>
-            <a href="/edu/student/join-classroom.php" class="btn btn-sm btn-outline-primary d-none d-lg-inline-flex align-items-center gap-1">
+            <a href="<?= APP_BASE_PATH ?>/student/join-classroom.php" class="btn btn-sm btn-outline-primary d-none d-lg-inline-flex align-items-center gap-1">
                 <i class="bi bi-box-arrow-in-right"></i><span>Join Class</span>
             </a>
         <?php endif; ?>
@@ -60,16 +60,16 @@ $role = $currentUser['role_name'] ?? 'User';
                     <span class="badge badge-custom badge-primary mt-1"><?= htmlspecialchars($role) ?></span>
                 </li>
                 <?php if ($role === 'Student'): ?>
-                    <li><a class="dropdown-item rounded small" href="/edu/student/profile.php"><i class="bi bi-person me-2"></i>View Profile</a></li>
-                    <li><a class="dropdown-item rounded small" href="/edu/student/performance.php"><i class="bi bi-speedometer2 me-2"></i>My Performance</a></li>
+                    <li><a class="dropdown-item rounded small" href="<?= APP_BASE_PATH ?>/student/profile.php"><i class="bi bi-person me-2"></i>View Profile</a></li>
+                    <li><a class="dropdown-item rounded small" href="<?= APP_BASE_PATH ?>/student/performance.php"><i class="bi bi-speedometer2 me-2"></i>My Performance</a></li>
                 <?php elseif ($role === 'Faculty'): ?>
-                    <li><a class="dropdown-item rounded small" href="/edu/faculty/profile.php"><i class="bi bi-person-workspace me-2"></i>View Profile / Desk</a></li>
-                    <li><a class="dropdown-item rounded small" href="/edu/faculty/mentor.php"><i class="bi bi-person-heart me-2"></i>Mentor &amp; Mentee</a></li>
+                    <li><a class="dropdown-item rounded small" href="<?= APP_BASE_PATH ?>/faculty/profile.php"><i class="bi bi-person-workspace me-2"></i>View Profile / Desk</a></li>
+                    <li><a class="dropdown-item rounded small" href="<?= APP_BASE_PATH ?>/faculty/mentor.php"><i class="bi bi-person-heart me-2"></i>Mentor &amp; Mentee</a></li>
                 <?php elseif ($role === 'Admin'): ?>
-                    <li><a class="dropdown-item rounded small" href="/edu/admin/settings.php"><i class="bi bi-gear me-2"></i>Account Settings</a></li>
+                    <li><a class="dropdown-item rounded small" href="<?= APP_BASE_PATH ?>/admin/settings.php"><i class="bi bi-gear me-2"></i>Account Settings</a></li>
                 <?php endif; ?>
                 <li><hr class="dropdown-divider my-1"></li>
-                <li><a class="dropdown-item rounded small text-danger" href="/edu/logout.php"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                <li><a class="dropdown-item rounded small text-danger" href="<?= APP_BASE_PATH ?>/logout.php"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
             </ul>
         </div>
     </div>

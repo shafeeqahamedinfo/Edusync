@@ -159,7 +159,7 @@ if ($timetableId > 0) {
         <p class="text-muted mb-0">Multi-factor security: Dynamic QR Codes, 4-Digit PINs, and GPS Geo-Fencing.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="/edu/faculty/attendance.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/attendance.php" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-clock-history me-1"></i>Attendance History
         </a>
     </div>
@@ -559,7 +559,7 @@ if ($timetableId > 0) {
     </div>
 </div>
 
-<script src="/edu/assets/js/attendance.js"></script>
+<script src="<?= APP_BASE_PATH ?>/assets/js/attendance.js"></script>
 <script>
 let activeSessionId = null;
 
@@ -632,7 +632,7 @@ async function startSession(e) {
     const form = document.getElementById('startAttendanceForm');
     const formData = new FormData(form);
 
-    const res = await EduSync.api('/edu/api/attendance/create-session.php', 'POST', formData);
+    const res = await EduSync.api('/api/attendance/create-session.php', 'POST', formData);
     if (res.success && res.data) {
         EduSync.toast(res.message, 'success');
         activeSessionId = res.data.session_id;
@@ -698,7 +698,7 @@ async function startSession(e) {
 async function endSession() {
     if (!confirm('Are you sure you want to conclude this attendance session? All credentials (QR and PIN) will immediately become invalid.')) return;
     
-    const res = await EduSync.api('/edu/api/attendance/end-session.php', 'POST', {
+    const res = await EduSync.api('/api/attendance/end-session.php', 'POST', {
         session_id: activeSessionId
     });
 
@@ -706,7 +706,7 @@ async function endSession() {
         EduSync.toast('Attendance session closed successfully.', 'success');
         if (window.activeAttendance) window.activeAttendance.destroy();
         setTimeout(() => {
-            window.location.href = '/edu/faculty/attendance.php';
+            window.location.href = (window.APP_BASE || '') + '/faculty/attendance.php';
         }, 1000);
     } else {
         EduSync.toast(res.message || 'Error closing session', 'danger');

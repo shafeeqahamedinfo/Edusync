@@ -1,7 +1,7 @@
 <?php
 /**
  * EduSync Complete Database Installer & Seeder
- * Can be run via CLI or browser: http://localhost/edu/database/setup.php
+ * Can be run via CLI or browser: http://localhost/database/setup.php
  */
 
 require_once __DIR__ . '/../config/database.php';
@@ -192,9 +192,9 @@ try {
 
     // 11. Seed Notifications
     $db->exec("INSERT INTO notifications (user_id, title, message, type, link) VALUES
-        ($studUserId1, 'Welcome to EduSync', 'Your academic portal account is active. Check today schedule and attendance.', 'general', '/edu/student/dashboard.php'),
-        ($studUserId1, 'New Assignment Posted', 'Assignment 1: Responsive Dashboard UI Implementation has been assigned.', 'assignment', '/edu/student/assignments.php'),
-        ($facUserId1, 'Welcome Dr. Turing', 'Your faculty portal has been initialized with allocated courses.', 'general', '/edu/faculty/dashboard.php')
+        ($studUserId1, 'Welcome to EduSync', 'Your academic portal account is active. Check today schedule and attendance.', 'general', '/student/dashboard.php'),
+        ($studUserId1, 'New Assignment Posted', 'Assignment 1: Responsive Dashboard UI Implementation has been assigned.', 'assignment', '/student/assignments.php'),
+        ($facUserId1, 'Welcome Dr. Turing', 'Your faculty portal has been initialized with allocated courses.', 'general', '/faculty/dashboard.php')
     ");
 
     echo "<h3 style='color:#1e40af;'>Setup Complete! Ready to use.</h3>";

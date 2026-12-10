@@ -287,7 +287,7 @@ class StudentQRScanner {
         }
 
         try {
-            const apiRes = await EduSync.api('/edu/api/attendance/mark.php', 'POST', {
+            const apiRes = await EduSync.api('/api/attendance/mark.php', 'POST', {
                 session_id: payload.sessionId,
                 qr_token: payload.token,
                 latitude: coords.latitude,
@@ -343,7 +343,7 @@ class StudentQRScanner {
 
         // 2. Submit PIN & Location to server for Geo-Fence check
         try {
-            const apiRes = await EduSync.api('/edu/api/attendance/mark.php', 'POST', {
+            const apiRes = await EduSync.api('/api/attendance/mark.php', 'POST', {
                 session_id: sessionId,
                 pin_code: pinCode,
                 latitude: coords.latitude,
@@ -395,7 +395,7 @@ class StudentQRScanner {
 
         // 2. Submit QR + PIN + GPS to server
         try {
-            const apiRes = await EduSync.api('/edu/api/attendance/mark.php', 'POST', {
+            const apiRes = await EduSync.api('/api/attendance/mark.php', 'POST', {
                 session_id: this.cachedQrPayload.sessionId,
                 qr_token: this.cachedQrPayload.token,
                 pin_code: pinCode,
@@ -480,7 +480,7 @@ class StudentQRScanner {
                     </div>
 
                     <div class="d-flex justify-content-center gap-2">
-                        <a href="/edu/student/attendance.php" class="btn btn-primary px-4 fw-bold">
+                        <a href="/student/attendance.php" class="btn btn-primary px-4 fw-bold">
                             <i class="bi bi-journal-check me-1"></i>View Attendance History
                         </a>
                     </div>

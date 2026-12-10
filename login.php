@@ -9,9 +9,11 @@ require_once __DIR__ . '/services/StudentEarlyExitService.php';
 // Redirect if already logged in
 if (isLoggedIn()) {
     $user = getCurrentUser();
-    $role = strtolower($user['role_name'] ?? 'student');
-    header("Location: /edu/{$role}/dashboard.php");
-    exit;
+    if ($user) {
+        $role = strtolower($user['role_name'] ?? 'student');
+        header("Location: " . APP_BASE_PATH . "/{$role}/dashboard.php");
+        exit;
+    }
 }
 
 $errorMessage = '';
@@ -72,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $_SESSION['student_login_session_id'] = $eeRes['login_session_id'];
                     }
                     $targetPath = strtolower($user['role_name']);
-                    header("Location: /edu/{$targetPath}/dashboard.php");
+                    header("Location: " . APP_BASE_PATH . "/{$targetPath}/dashboard.php");
                     exit;
                 }
             } else {
@@ -241,7 +243,7 @@ $pageTitle = 'Sign In - EduSync Platform';
         </div>
 
         <div class="text-center small text-muted pt-2 border-top">
-            <a href="/edu/login.php?switch=1" onclick="fetch('/edu/api/auth/logout.php').then(()=>location.href='/edu/login.php');return false;" class="text-decoration-none">Use another account</a>
+            <a href="<?= APP_BASE_PATH ?>/login.php?switch=1" onclick="fetch('/api/auth/logout.php').then(()=>location.href='<?= APP_BASE_PATH ?>/login.php');return false;" class="text-decoration-none">Use another account</a>
         </div>
     </div>
 </div>
@@ -269,7 +271,7 @@ function showLockAlert(msg, type = 'info') {
 }
 async function submitUnlockRequest() {
     const msg = document.getElementById('unlockRequestMessage')?.value || '';
-    const res = await fetch('/edu/api/auth/login-lock.php', {
+    const res = await fetch('/api/auth/login-lock.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'request_pin', message: msg })
@@ -282,11 +284,11 @@ async function submitUnlockRequest() {
     }
 }
 async function refreshLockStatus() {
-    const res = await fetch('/edu/api/auth/login-lock.php?action=status').then(r => r.json());
+    const res = await fetch('/api/auth/login-lock.php?action=status').then(r => r.json());
     if (!res.success || !res.data) return;
     const d = res.data;
     if (!d.is_locked) {
-        location.href = '/edu/login.php';
+        location.href = (window.APP_BASE || '') + '/login.php';
         return;
     }
     if (d.latest_request) {
@@ -313,14 +315,14 @@ async function refreshLockStatus() {
 }
 async function verifyUnlockPin() {
     const pin = (document.getElementById('mentorUnlockPinInput')?.value || '').trim();
-    const res = await fetch('/edu/api/auth/login-lock.php', {
+    const res = await fetch('/api/auth/login-lock.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'verify_pin', pin: pin })
     }).then(r => r.json());
     if (res.success) {
         showLockAlert('Account unlocked! Redirecting to normal login...', 'success');
-        setTimeout(() => { location.href = '/edu/login.php'; }, 900);
+        setTimeout(() => { location.href = (window.APP_BASE || '') + '/login.php'; }, 900);
     } else {
         showLockAlert(res.message || 'Invalid PIN.', 'danger');
     }
@@ -329,7 +331,7 @@ async function verifyUnlockPin() {
 <?php else: ?>
 <div class="login-card">
     <div class="login-header">
-        <a href="/edu/" class="d-inline-flex align-items-center gap-2 mb-3 text-decoration-none">
+        <a href="<?= APP_BASE_PATH ?>/" class="d-inline-flex align-items-center gap-2 mb-3 text-decoration-none">
             <div class="brand-icon" style="width:44px; height:44px; font-size:1.3rem;">
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
@@ -413,7 +415,7 @@ async function verifyUnlockPin() {
         </div>
 
         <div class="mt-4 text-center small text-muted">
-            New student? <a href="/edu/register.php" class="fw-semibold text-primary">Create an account</a>
+            New student? <a href="<?= APP_BASE_PATH ?>/register.php" class="fw-semibold text-primary">Create an account</a>
         </div>
     </div>
 </div>

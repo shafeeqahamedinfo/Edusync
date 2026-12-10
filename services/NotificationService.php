@@ -87,7 +87,7 @@ class NotificationService {
             };
         }
 
-        // Sanitize and normalize target_url to prevent open redirects and ensure /edu/ prefix
+        // Sanitize and normalize target_url to prevent open redirects and ensure / prefix
         $normalizedUrl = self::normalizeUrl($targetUrl);
 
         // Check user preferences: is in-app notification enabled for this category?
@@ -276,7 +276,7 @@ class NotificationService {
     }
 
     /**
-     * Normalize URL to ensure safe internal routing within /edu/
+     * Normalize URL to ensure safe internal routing within /
      */
     public static function normalizeUrl(?string $url): ?string {
         if (empty($url) || $url === '#') {
@@ -286,15 +286,15 @@ class NotificationService {
         // If absolute HTTP(S) URL, keep only if it matches localhost or EduSync domain
         if (preg_match('#^https?://#i', $url)) {
             $parsed = parse_url($url);
-            $path = $parsed['path'] ?? '/edu/';
+            $path = $parsed['path'] ?? '/';
             if (!empty($parsed['query'])) {
                 $path .= '?' . $parsed['query'];
             }
             $url = $path;
         }
         if (!str_starts_with($url, '/')) {
-            $url = '/edu/' . ltrim($url, '/');
-        } elseif (!str_starts_with($url, '/edu/')) {
+            $url = '/' . ltrim($url, '/');
+        } elseif (!str_starts_with($url, '/')) {
             $url = '/edu' . $url;
         }
         return $url;
@@ -466,7 +466,7 @@ class NotificationService {
                 'category'           => $cat,
                 'category_label'     => self::getCategoryLabel($cat),
                 'priority'           => $r['priority'] ?? 'normal',
-                'target_url'         => $r['target_url'] ?? $r['link'] ?? '/edu/',
+                'target_url'         => $r['target_url'] ?? $r['link'] ?? '/',
                 'is_read'            => (bool)$r['is_read'],
                 'created_at'         => $r['created_at'],
                 'read_at'            => $r['read_at'],

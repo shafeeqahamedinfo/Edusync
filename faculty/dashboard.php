@@ -53,23 +53,23 @@ $authorizedCourses = $authStmt->fetchAll();
         <p class="text-muted mb-0 small">Department of <?= htmlspecialchars($user['profile']['department_name'] ?? 'Computing') ?> &bull; Authorized Course Analytics &amp; Student Support Desk</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="/edu/faculty/academic-reports.php" class="btn btn-primary btn-sm shadow-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/academic-reports.php" class="btn btn-primary btn-sm shadow-sm">
             <i class="bi bi-file-earmark-bar-graph me-1"></i>Course Reports
         </a>
-        <a href="/edu/faculty/start-attendance.php" class="btn btn-outline-primary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/start-attendance.php" class="btn btn-outline-primary btn-sm">
             <i class="bi bi-qr-code me-1"></i>Start Attendance
         </a>
-        <a href="/edu/faculty/start-classroom.php" class="btn btn-outline-dark btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/start-classroom.php" class="btn btn-outline-dark btn-sm">
             <i class="bi bi-broadcast me-1"></i>Live Classroom
         </a>
-        <a href="/edu/faculty/mentor.php" class="btn btn-outline-success btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/mentor.php" class="btn btn-outline-success btn-sm">
             <i class="bi bi-person-heart me-1"></i>Mentor &amp; Mentee
         </a>
-        <a href="/edu/faculty/bookings.php" class="btn btn-outline-info btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/bookings.php" class="btn btn-outline-info btn-sm">
             <i class="bi bi-building-check me-1"></i>Classroom Booking
         </a>
         <?php if ($isBookingApprover): ?>
-        <a href="/edu/faculty/booking-approvals.php" class="btn btn-warning btn-sm text-dark fw-semibold">
+        <a href="<?= APP_BASE_PATH ?>/faculty/booking-approvals.php" class="btn btn-warning btn-sm text-dark fw-semibold">
             <i class="bi bi-shield-check me-1"></i>Booking Approvals
         </a>
         <?php endif; ?>
@@ -90,7 +90,7 @@ $authorizedCourses = $authStmt->fetchAll();
                         <div class="small text-muted">Find timetable-free classrooms, submit booking requests, and view the live room calendar.</div>
                     </div>
                 </div>
-                <a href="/edu/faculty/bookings.php" class="btn btn-info text-white btn-sm px-3 text-nowrap">Open Booking &rarr;</a>
+                <a href="<?= APP_BASE_PATH ?>/faculty/bookings.php" class="btn btn-info text-white btn-sm px-3 text-nowrap">Open Booking &rarr;</a>
             </div>
         </div>
     </div>
@@ -107,7 +107,7 @@ $authorizedCourses = $authStmt->fetchAll();
                         <div class="small text-muted">Review pending staff classroom booking requests, recheck timetable conflicts, and approve or reject.</div>
                     </div>
                 </div>
-                <a href="/edu/faculty/booking-approvals.php" class="btn btn-warning text-dark fw-semibold btn-sm px-3 text-nowrap">Review Approvals &rarr;</a>
+                <a href="<?= APP_BASE_PATH ?>/faculty/booking-approvals.php" class="btn btn-warning text-dark fw-semibold btn-sm px-3 text-nowrap">Review Approvals &rarr;</a>
             </div>
         </div>
     </div>
@@ -126,7 +126,7 @@ $authorizedCourses = $authStmt->fetchAll();
                 <div class="small text-muted">Manage your assigned mentees (5–20 capacity), meeting requests, progress tracking, and private notes.</div>
             </div>
         </div>
-        <a href="/edu/faculty/mentor.php" class="btn btn-primary btn-sm px-3">Open Mentor Dashboard &rarr;</a>
+        <a href="<?= APP_BASE_PATH ?>/faculty/mentor.php" class="btn btn-primary btn-sm px-3">Open Mentor Dashboard &rarr;</a>
     </div>
 </div>
 
@@ -139,7 +139,7 @@ $authorizedCourses = $authStmt->fetchAll();
                 <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-calendar-event"></i></div>
             </div>
             <div class="stat-value font-mono" id="stat-scheduled-today"><?= count($todaySchedule) ?></div>
-            <small class="text-muted"><a href="/edu/faculty/timetable.php" class="text-decoration-none text-muted"><?= $todayName ?> Timetable &rarr;</a></small>
+            <small class="text-muted"><a href="<?= APP_BASE_PATH ?>/faculty/timetable.php" class="text-decoration-none text-muted"><?= $todayName ?> Timetable &rarr;</a></small>
         </div>
     </div>
 
@@ -186,7 +186,7 @@ $authorizedCourses = $authStmt->fetchAll();
             </h5>
             <small class="text-muted">Compliance across faculty's authorized classes against the 75% institutional policy</small>
         </div>
-        <a href="/edu/faculty/attendance.php" class="btn btn-outline-primary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/attendance.php" class="btn btn-outline-primary btn-sm">
             <i class="bi bi-qr-code-scan me-1"></i>Manage Period Attendance
         </a>
     </div>
@@ -208,7 +208,7 @@ $authorizedCourses = $authStmt->fetchAll();
             </div>
             <small class="text-muted">Students in your classes at risk of exam hall ticket ineligibility with recovery targets</small>
         </div>
-        <a href="/edu/faculty/academic-reports.php?type=attendance_shortage" class="btn btn-sm btn-outline-secondary">
+        <a href="<?= APP_BASE_PATH ?>/faculty/academic-reports.php?type=attendance_shortage" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-printer me-1"></i>Print Shortage Register
         </a>
     </div>
@@ -246,7 +246,7 @@ $authorizedCourses = $authStmt->fetchAll();
                     </h5>
                     <small class="text-muted">Evaluation progress for your active coursework tasks</small>
                 </div>
-                <a href="/edu/faculty/assignments.php" class="btn btn-outline-primary btn-sm">Assignments</a>
+                <a href="<?= APP_BASE_PATH ?>/faculty/assignments.php" class="btn btn-outline-primary btn-sm">Assignments</a>
             </div>
 
             <div class="table-responsive">
@@ -280,7 +280,7 @@ $authorizedCourses = $authStmt->fetchAll();
                     </h5>
                     <small class="text-muted">Class averages and pass rates for authorized courses</small>
                 </div>
-                <a href="/edu/faculty/marks.php" class="btn btn-outline-primary btn-sm">Enter Marks</a>
+                <a href="<?= APP_BASE_PATH ?>/faculty/marks.php" class="btn btn-outline-primary btn-sm">Enter Marks</a>
             </div>
 
             <div class="table-responsive">
@@ -559,7 +559,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 async function loadFacultyAcademicDashboard() {
     try {
-        const res = await EduSync.api('/edu/api/academic/dashboard.php');
+        const res = await EduSync.api('/api/academic/dashboard.php');
         if (!res.success || !res.data) {
             EduSync.toast(res.message || 'Error loading faculty academic analytics', 'danger');
             return;
@@ -625,7 +625,7 @@ function renderSubjectAttendanceCards(subjects) {
                             <span class="display-6 fw-bold font-mono ${colorClass}">${s.percentage}%</span>
                             <small class="text-muted d-block">${s.conducted_sessions} conducted periods</small>
                         </div>
-                        <a href="/edu/faculty/attendance.php?subject_id=${s.subject_id}" class="btn btn-sm btn-outline-primary py-1 px-2">
+                        <a href="<?= APP_BASE_PATH ?>/faculty/attendance.php?subject_id=${s.subject_id}" class="btn btn-sm btn-outline-primary py-1 px-2">
                             Take Attendance &rarr;
                         </a>
                     </div>
@@ -709,7 +709,7 @@ function renderAssignmentProgress(assignments) {
             <td><span class="badge bg-success-subtle text-success font-mono">${a.total_graded}</span></td>
             <td><span class="badge bg-warning-subtle text-warning font-mono">${a.total_pending_eval}</span></td>
             <td class="text-end">
-                <a href="/edu/faculty/assignments.php" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.75rem;">
+                <a href="<?= APP_BASE_PATH ?>/faculty/assignments.php" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.75rem;">
                     Grade &rarr;
                 </a>
             </td>
@@ -741,7 +741,7 @@ function renderAssessmentResults(marks) {
                 <td><span class="font-mono text-danger">${m.min_marks || 0}</span></td>
                 <td><span class="badge bg-success-subtle text-success font-mono">${pass}%</span></td>
                 <td class="text-end">
-                    <a href="/edu/faculty/marks.php" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.75rem;">
+                    <a href="<?= APP_BASE_PATH ?>/faculty/marks.php" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.75rem;">
                         View Sheet
                     </a>
                 </td>
@@ -876,7 +876,7 @@ async function submitFacultyFollowup() {
         return;
     }
 
-    const res = await EduSync.api('/edu/api/academic/alerts.php', 'POST', {
+    const res = await EduSync.api('/api/academic/alerts.php', 'POST', {
         action: 'record_followup',
         alert_id: alertId ? parseInt(alertId) : null,
         student_id: parseInt(studentId),
@@ -927,7 +927,7 @@ async function loadLiveClassroomMonitoring() {
     if (reqStatusFilter) params.set('request_status', reqStatusFilter);
 
     try {
-        const res = await EduSync.api(`/edu/api/classroom/monitoring.php?${params.toString()}`);
+        const res = await EduSync.api(`/api/classroom/monitoring.php?${params.toString()}`);
         if (!res.success || !res.data) {
             if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">Unable to load monitoring records.</td></tr>`;
             return;
@@ -1092,7 +1092,7 @@ async function handleReviewRequest(requestId, action) {
         if (input === null) return;
         reason = input.trim();
     }
-    const endpoint = action === 'approve' ? '/edu/api/classroom/approve-request.php' : '/edu/api/classroom/reject-request.php';
+    const endpoint = action === 'approve' ? '/api/classroom/approve-request.php' : '/api/classroom/reject-request.php';
     try {
         const res = await EduSync.api(endpoint, 'POST', { request_id: requestId, reason: reason });
         if (res.success) {

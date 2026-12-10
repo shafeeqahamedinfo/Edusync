@@ -819,7 +819,7 @@ function switchMainView(mode) {
 // 1. Load All Class Summaries (API: /api/timetable/classes.php)
 async function loadClassSummaries() {
     try {
-        const res = await EduSync.api('/edu/api/timetable/classes.php');
+        const res = await EduSync.api('/api/timetable/classes.php');
         if (res.success) {
             allClassSummaries = res.data;
             renderClassCards(allClassSummaries);
@@ -956,7 +956,7 @@ async function renderWeeklyGridForClass(sectionId) {
     tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading timetable grid...</td></tr>`;
 
     try {
-        const res = await EduSync.api(`/edu/api/timetable/weekly.php?section_id=${sectionId}`);
+        const res = await EduSync.api(`/api/timetable/weekly.php?section_id=${sectionId}`);
         if (!res.success) {
             tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${res.message}</td></tr>`;
             return;
@@ -1067,7 +1067,7 @@ async function renderWeeklyGridForClass(sectionId) {
 // 4. Load All Slots Table (API: /api/timetable/list.php)
 async function loadAllSlots() {
     try {
-        const res = await EduSync.api('/edu/api/timetable/list.php');
+        const res = await EduSync.api('/api/timetable/list.php');
         if (res.success) {
             allSlotsList = res.data;
             document.getElementById('allSlotsCountBadge').innerText = allSlotsList.length + ' slots';
@@ -1197,7 +1197,7 @@ async function checkConflictPreview() {
             classroom_id: roomId,
             exclude_id: editId
         };
-        const res = await EduSync.api('/edu/api/timetable/check-conflict.php', 'POST', payload);
+        const res = await EduSync.api('/api/timetable/check-conflict.php', 'POST', payload);
         if (res && res.data && res.data.conflict) {
             box.classList.remove('d-none');
             msg.innerText = res.data.message;
@@ -1221,7 +1221,7 @@ async function saveTimetableEntry(e) {
     btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Checking conflicts & saving...`;
 
     try {
-        const res = await EduSync.api('/edu/api/timetable/save.php', 'POST', data);
+        const res = await EduSync.api('/api/timetable/save.php', 'POST', data);
         if (res.success) {
             EduSync.toast(res.message || 'Timetable scheduled successfully!', 'success');
             bootstrap.Modal.getInstance(document.getElementById('timetableModal')).hide();
@@ -1282,7 +1282,7 @@ async function deleteSlot(id) {
     }
 
     try {
-        const res = await EduSync.api(`/edu/api/timetable/delete.php?id=${id}`, 'DELETE');
+        const res = await EduSync.api(`/api/timetable/delete.php?id=${id}`, 'DELETE');
         if (res.success) {
             EduSync.toast(res.message, 'success');
             await loadClassSummaries();
@@ -1305,7 +1305,7 @@ async function deleteClassTimetable(sectionId, secName) {
     }
 
     try {
-        const res = await EduSync.api(`/edu/api/timetable/delete.php?section_id=${sectionId}&action=delete_all`, 'POST');
+        const res = await EduSync.api(`/api/timetable/delete.php?section_id=${sectionId}&action=delete_all`, 'POST');
         if (res.success) {
             EduSync.toast(res.message, 'success');
             await loadClassSummaries();
@@ -1330,7 +1330,7 @@ function confirmDeleteClassTimetable() {
 // Toggle Publish Status for Class
 async function togglePublishSection(sectionId, newStatus) {
     try {
-        const res = await EduSync.api('/edu/api/timetable/publish.php', 'POST', {
+        const res = await EduSync.api('/api/timetable/publish.php', 'POST', {
             section_id: sectionId,
             is_published: newStatus
         });
@@ -1368,7 +1368,7 @@ async function handleCopyTimetable(e) {
     }
 
     try {
-        const res = await EduSync.api('/edu/api/timetable/copy.php', 'POST', {
+        const res = await EduSync.api('/api/timetable/copy.php', 'POST', {
             source_section_id: sourceId,
             target_section_id: targetId
         });
@@ -1411,7 +1411,7 @@ async function handleSavePeriods(e) {
     }
 
     try {
-        const res = await EduSync.api('/edu/api/timetable/periods.php', 'POST', { periods: periodsList });
+        const res = await EduSync.api('/api/timetable/periods.php', 'POST', { periods: periodsList });
         if (res.success) {
             EduSync.toast('Periods & break schedule updated successfully.', 'success');
             periodsData = res.data;

@@ -25,7 +25,7 @@ $polls = $stmt->fetchAll();
         <h2 class="fw-bold mb-1">Live Classroom Polls</h2>
         <p class="text-muted mb-0">Audience response system, in-class comprehension questions, and live percentage tally.</p>
     </div>
-    <a href="/edu/faculty/start-classroom.php" class="btn btn-primary btn-sm">
+    <a href="<?= APP_BASE_PATH ?>/faculty/start-classroom.php" class="btn btn-primary btn-sm">
         <i class="bi bi-broadcast me-1"></i>Open Classroom Console
     </a>
 </div>

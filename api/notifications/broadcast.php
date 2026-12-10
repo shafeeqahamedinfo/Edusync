@@ -10,7 +10,7 @@
  *   "message": "Notification body content...",
  *   "category": "system" | "classes" | "attendance" | "assignments" | "exams",
  *   "priority": "normal" | "high" | "urgent" | "low",
- *   "target_url": "/edu/presentation.php" // optional
+ *   "target_url": "/presentation.php" // optional
  * }
  */
 require_once __DIR__ . '/../../config/database.php';

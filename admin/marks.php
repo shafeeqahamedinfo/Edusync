@@ -16,7 +16,7 @@ $sections = $db->query("SELECT * FROM sections ORDER BY name")->fetchAll();
         <h2 class="fw-bold mb-1">Continuous Internal Evaluation</h2>
         <p class="text-muted mb-0">Review Internal Tests, Assignment performance, and cumulative marks.</p>
     </div>
-    <a href="/edu/api/reports/export-csv.php?type=marks" class="btn btn-outline-success btn-sm">
+    <a href="<?= APP_BASE_PATH ?>/api/reports/export-csv.php?type=marks" class="btn btn-outline-success btn-sm">
         <i class="bi bi-file-earmark-excel me-1"></i>Export Marks CSV
     </a>
 </div>
@@ -73,7 +73,7 @@ async function loadMarks() {
     const sectionId = document.getElementById('selectSection').value;
     if (!subjectId || !sectionId) return;
 
-    const res = await EduSync.api(`/edu/api/marks/get.php?subject_id=${subjectId}&section_id=${sectionId}`);
+    const res = await EduSync.api(`/api/marks/get.php?subject_id=${subjectId}&section_id=${sectionId}`);
     const tbody = document.getElementById('marksTableBody');
     if (res.success && Array.isArray(res.data)) {
         if (!res.data.length) {

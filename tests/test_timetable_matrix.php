@@ -33,8 +33,8 @@ function httpPost($url, $data, $cookieFile) {
 
 // 1. Student Test
 echo "--- Testing Student Timetable Page ---\n";
-$studLogin = httpPost('http://localhost/edu/api/auth/login.php', ['username' => 'student', 'password' => 'student123'], $cookieFile);
-$studPage = httpGet('http://localhost/edu/student/timetable.php', $cookieFile);
+$studLogin = httpPost('http://localhost/api/auth/login.php', ['username' => 'student', 'password' => 'student123'], $cookieFile);
+$studPage = httpGet('http://localhost/student/timetable.php', $cookieFile);
 
 $checks = [
     'Time Table',
@@ -73,8 +73,8 @@ foreach ($checks as $c) {
 // 2. Admin Test
 echo "\n--- Testing Admin Timetable Page ---\n";
 $adminCookie = tempnam(sys_get_temp_dir(), 'test_admin_tt_');
-$adminLogin = httpPost('http://localhost/edu/api/auth/login.php', ['username' => 'admin', 'password' => 'admin123'], $adminCookie);
-$adminPage = httpGet('http://localhost/edu/admin/timetable.php', $adminCookie);
+$adminLogin = httpPost('http://localhost/api/auth/login.php', ['username' => 'admin', 'password' => 'admin123'], $adminCookie);
+$adminPage = httpGet('http://localhost/admin/timetable.php', $adminCookie);
 
 foreach ($checks as $c) {
     if (strpos($adminPage, $c) !== false) {
@@ -88,8 +88,8 @@ foreach ($checks as $c) {
 // 3. Faculty Test
 echo "\n--- Testing Faculty Timetable Page ---\n";
 $facCookie = tempnam(sys_get_temp_dir(), 'test_fac_tt_');
-$facLogin = httpPost('http://localhost/edu/api/auth/login.php', ['username' => 'faculty', 'password' => 'faculty123'], $facCookie);
-$facPage = httpGet('http://localhost/edu/faculty/timetable.php', $facCookie);
+$facLogin = httpPost('http://localhost/api/auth/login.php', ['username' => 'faculty', 'password' => 'faculty123'], $facCookie);
+$facPage = httpGet('http://localhost/faculty/timetable.php', $facCookie);
 
 foreach ($checks as $c) {
     if (strpos($facPage, $c) !== false) {

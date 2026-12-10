@@ -6,6 +6,9 @@
 window.EduSync = {
     // API Request Wrapper
     api: async function(url, method = 'GET', data = null) {
+        if (window.APP_BASE_PATH && typeof url === 'string' && url.charAt(0) === '/' && url.indexOf(window.APP_BASE_PATH + '/') !== 0) {
+            url = window.APP_BASE_PATH + url;
+        }
         const options = {
             method: method,
             headers: {

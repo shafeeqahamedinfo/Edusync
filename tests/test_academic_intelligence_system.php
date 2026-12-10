@@ -232,42 +232,42 @@ function curlPost($url, $data, $cookieFile) {
 
 // 8a. Admin Portal Test
 $adminCookie = tempnam(sys_get_temp_dir(), 'test_adm_');
-curlPost('http://localhost/edu/api/auth/login.php', ['username' => 'admin', 'password' => 'admin123'], $adminCookie);
+curlPost('http://localhost/api/auth/login.php', ['username' => 'admin', 'password' => 'admin123'], $adminCookie);
 
-$admDash = curlGet('http://localhost/edu/admin/dashboard.php', $adminCookie);
+$admDash = curlGet('http://localhost/admin/dashboard.php', $adminCookie);
 assertCondition(strpos($admDash, 'Academic Intelligence Center') !== false, "Admin dashboard renders 'Academic Intelligence Center'");
 assertCondition(strpos($admDash, 'academicFilterForm') !== false, "Admin dashboard contains Academic Multi-Filter Bar");
 assertCondition(strpos($admDash, 'attentionStudentsBody') !== false, "Admin dashboard contains Students Requiring Attention table");
 assertCondition(strpos($admDash, 'rulesConfigModal') !== false, "Admin dashboard contains Early Warning Rules Config modal");
 
-$admRpt = curlGet('http://localhost/edu/admin/academic-reports.php', $adminCookie);
+$admRpt = curlGet('http://localhost/admin/academic-reports.php', $adminCookie);
 assertCondition(strpos($admRpt, 'Institutional Academic Reports') !== false, "Admin academic-reports.php renders successfully");
 assertCondition(strpos($admRpt, 'reportTabs') !== false, "Admin reports page contains 7 report category tabs");
 
-$admCsv = curlGet('http://localhost/edu/api/academic/export.php?type=subject_class', $adminCookie);
+$admCsv = curlGet('http://localhost/api/academic/export.php?type=subject_class', $adminCookie);
 assertCondition(strpos($admCsv, 'EDUSYNC 2.0 - ACADEMIC INTELLIGENCE REPORT') !== false, "Admin CSV export streams valid header and records");
 
 // 8b. Faculty Portal Test
 $facCookie = tempnam(sys_get_temp_dir(), 'test_fac_');
-curlPost('http://localhost/edu/api/auth/login.php', ['username' => 'faculty', 'password' => 'faculty123'], $facCookie);
+curlPost('http://localhost/api/auth/login.php', ['username' => 'faculty', 'password' => 'faculty123'], $facCookie);
 
-$facDash = curlGet('http://localhost/edu/faculty/dashboard.php', $facCookie);
+$facDash = curlGet('http://localhost/faculty/dashboard.php', $facCookie);
 assertCondition(strpos($facDash, 'Authorized Course Analytics') !== false || strpos($facDash, 'Academic Intelligence') !== false, "Faculty dashboard renders scoped academic intelligence");
 assertCondition(strpos($facDash, 'shortageTableBody') !== false, "Faculty dashboard renders Attendance Shortages table");
 assertCondition(strpos($facDash, 'facultyFollowupModal') !== false, "Faculty dashboard renders Follow-up & Support modal");
 
-$facRpt = curlGet('http://localhost/edu/faculty/academic-reports.php', $facCookie);
+$facRpt = curlGet('http://localhost/faculty/academic-reports.php', $facCookie);
 assertCondition(strpos($facRpt, 'Authorized Course Academic Reports') !== false, "Faculty academic-reports.php renders successfully");
 
 // 8c. Student Portal Test
 $stuCookie = tempnam(sys_get_temp_dir(), 'test_stu_');
-curlPost('http://localhost/edu/api/auth/login.php', ['username' => 'student', 'password' => 'student123'], $stuCookie);
+curlPost('http://localhost/api/auth/login.php', ['username' => 'student', 'password' => 'student123'], $stuCookie);
 
-$stuDash = curlGet('http://localhost/edu/student/dashboard.php', $stuCookie);
+$stuDash = curlGet('http://localhost/student/dashboard.php', $stuCookie);
 assertCondition(strpos($stuDash, 'Personalized Study Suggestions') !== false, "Student dashboard renders Personalized Study Suggestions banner");
 assertCondition(strpos($stuDash, 'studentSubjectAttendanceBody') !== false, "Student dashboard renders Subject-Wise Attendance table");
 
-$stuPerf = curlGet('http://localhost/edu/student/performance.php', $stuCookie);
+$stuPerf = curlGet('http://localhost/student/performance.php', $stuCookie);
 assertCondition(strpos($stuPerf, 'Academic Performance Analytics') !== false, "Student performance.php renders Academic Dossier");
 assertCondition(strpos($stuPerf, 'studentMarksTableBody') !== false, "Student performance.php renders CIE Mark Sheet");
 assertCondition(strpos($stuPerf, 'studentHistoryTableBody') !== false, "Student performance.php renders Session Check-In History");

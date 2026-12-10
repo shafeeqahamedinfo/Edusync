@@ -392,8 +392,8 @@ if ($activeSession) {
     </div>
 </div>
 
-<script src="/edu/assets/js/geolocation.js?v=<?= filemtime(__DIR__ . '/../assets/js/geolocation.js') ?>"></script>
-<script src="/edu/assets/js/qr-scanner.js?v=<?= filemtime(__DIR__ . '/../assets/js/qr-scanner.js') ?>"></script>
+<script src="/assets/js/geolocation.js?v=<?= filemtime(__DIR__ . '/../assets/js/geolocation.js') ?>"></script>
+<script src="/assets/js/qr-scanner.js?v=<?= filemtime(__DIR__ . '/../assets/js/qr-scanner.js') ?>"></script>
 
 <script>
 window.activeSessionMethod = "<?= $sessionMethod ?>";

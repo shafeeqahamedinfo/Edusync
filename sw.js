@@ -4,8 +4,8 @@
  */
 const CACHE_NAME = 'edusync-v1';
 const PRECACHE_URLS = [
-    '/edu/',
-    '/edu/manifest.json'
+    '/',
+    '/manifest.json'
 ];
 
 self.addEventListener('install', event => {
@@ -25,9 +25,9 @@ self.addEventListener('push', event => {
     let payload = {
         title: 'EduSync Notification',
         body: 'You have a new academic update.',
-        icon: '/edu/assets/images/logo.png',
-        badge: '/edu/assets/images/logo.png',
-        data: { url: '/edu/' }
+        icon: '/assets/images/logo.png',
+        badge: '/assets/images/logo.png',
+        data: { url: '/' }
     };
 
     if (event.data) {
@@ -41,10 +41,10 @@ self.addEventListener('push', event => {
 
     const options = {
         body: payload.body,
-        icon: payload.icon || '/edu/assets/images/logo.png',
-        badge: payload.badge || '/edu/assets/images/logo.png',
+        icon: payload.icon || '/assets/images/logo.png',
+        badge: payload.badge || '/assets/images/logo.png',
         vibrate: [200, 100, 200],
-        data: payload.data || { url: '/edu/' },
+        data: payload.data || { url: '/' },
         actions: [
             { action: 'open', title: 'View Details' },
             { action: 'close', title: 'Dismiss' }
@@ -64,12 +64,12 @@ self.addEventListener('notificationclick', event => {
 
     const targetUrl = (event.notification.data && event.notification.data.url) 
         ? event.notification.data.url 
-        : '/edu/';
+        : '/';
 
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
             for (let client of windowClients) {
-                if (client.url.includes('/edu/') && 'focus' in client) {
+                if (client.url.includes('/') && 'focus' in client) {
                     client.navigate(targetUrl);
                     return client.focus();
                 }

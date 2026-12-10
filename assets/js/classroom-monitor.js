@@ -270,7 +270,7 @@ class ClassroomActivityMonitor {
 
     async restoreFromServer() {
         try {
-            const res = await this.fetchWithTimeout(`/edu/api/classroom/restore.php`, {
+            const res = await this.fetchWithTimeout(`/api/classroom/restore.php`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -475,7 +475,7 @@ class ClassroomActivityMonitor {
 
         // Optimistic UI warning shouldn't replace server authority, so send to server and queue on failure
         try {
-            const res = await this.fetchWithTimeout('/edu/api/classroom/violation.php', {
+            const res = await this.fetchWithTimeout('/api/classroom/violation.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -544,7 +544,7 @@ class ClassroomActivityMonitor {
             const remaining = [];
             for (const item of list) {
                 try {
-                    const res = await this.fetchWithTimeout('/edu/api/classroom/violation.php', {
+                    const res = await this.fetchWithTimeout('/api/classroom/violation.php', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -579,7 +579,7 @@ class ClassroomActivityMonitor {
             return;
         }
         try {
-            const res = await this.fetchWithTimeout('/edu/api/classroom/connection-status.php', {
+            const res = await this.fetchWithTimeout('/api/classroom/connection-status.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -609,7 +609,7 @@ class ClassroomActivityMonitor {
     async exitClassroomVoluntarily() {
         this.isIntentionalExit = true;
         try {
-            await this.fetchWithTimeout('/edu/api/classroom/leave.php', {
+            await this.fetchWithTimeout('/api/classroom/leave.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -625,7 +625,7 @@ class ClassroomActivityMonitor {
                 else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
             } catch (e) {}
         }
-        window.location.href = '/edu/student/dashboard.php';
+        window.location.href = '/student/dashboard.php';
     }
 
     handleReentryRequiredState(data) {

@@ -188,7 +188,7 @@
 
         async pollForUpdates() {
             try {
-                const res = await fetch(`/edu/api/notifications/poll.php?last_id=${this.lastNotificationId}`, {
+                const res = await fetch(`/api/notifications/poll.php?last_id=${this.lastNotificationId}`, {
                     headers: { 'Accept': 'application/json' }
                 });
                 if (!res.ok) return;
@@ -249,7 +249,7 @@
         async registerServiceWorker() {
             if (!('serviceWorker' in navigator)) return;
             try {
-                const reg = await navigator.serviceWorker.register('/edu/sw.js', { scope: '/edu/' });
+                const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
                 this.swRegistration = reg;
             } catch (err) {
                 console.log("Service Worker registration skipped:", err);
@@ -273,7 +273,7 @@
             });
 
             // Send subscription to server
-            const res = await fetch('/edu/api/notifications/subscribe.php', {
+            const res = await fetch('/api/notifications/subscribe.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(subscription)
@@ -287,7 +287,7 @@
             if (!this.swRegistration) return;
             const sub = await this.swRegistration.pushManager.getSubscription();
             if (sub) {
-                await fetch('/edu/api/notifications/unsubscribe.php', {
+                await fetch('/api/notifications/unsubscribe.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ endpoint: sub.endpoint })

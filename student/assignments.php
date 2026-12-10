@@ -111,7 +111,7 @@ $now = time();
                     <!-- Faculty Attachment (if any) -->
                     <?php if (!empty($a['file_path'])): ?>
                         <div class="mb-3">
-                            <a href="/edu/<?= htmlspecialchars($a['file_path']) ?>" download class="btn btn-sm btn-outline-secondary">
+                            <a href="/<?= htmlspecialchars($a['file_path']) ?>" download class="btn btn-sm btn-outline-secondary">
                                 <i class="bi bi-paperclip me-1"></i>Download Assignment Brief
                             </a>
                         </div>
@@ -133,7 +133,7 @@ $now = time();
                                     Submitted on <?= date('M d, Y h:i A', strtotime($a['submitted_at'])) ?>
                                 </small>
                                 <?php if (!empty($a['submitted_file'])): ?>
-                                    <a href="/edu/<?= htmlspecialchars($a['submitted_file']) ?>" target="_blank" class="btn btn-link btn-sm p-0">
+                                    <a href="/<?= htmlspecialchars($a['submitted_file']) ?>" target="_blank" class="btn btn-link btn-sm p-0">
                                         <i class="bi bi-file-earmark-check me-1"></i>View Uploaded File
                                     </a>
                                 <?php endif; ?>
@@ -202,7 +202,7 @@ async function submitAssignmentForm(formEl, assignmentId) {
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
 
-        const res = await fetch('/edu/api/assignments/submit.php', {
+        const res = await fetch('/api/assignments/submit.php', {
             method: 'POST',
             body: formData
         });

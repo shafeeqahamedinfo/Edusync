@@ -168,7 +168,7 @@ class ClassroomService {
 
         $notifTitle = "Live Class Started: " . ($subMeta['subject_code'] ?? 'Class');
         $notifMsg = "Instructor has launched live interactive classroom (Code: {$code}). Join now.";
-        $notifUrl = "/edu/student/classroom.php?session_id={$sessionId}";
+        $notifUrl = "/student/classroom.php?session_id={$sessionId}";
 
         foreach ($uids as $uid) {
             NotificationService::send((int)$uid, $notifTitle, $notifMsg, 'classes', 'urgent', $notifUrl);
@@ -179,7 +179,7 @@ class ClassroomService {
         return [
             'session_id'    => $sessionId,
             'session_code'  => $code,
-            'join_url'      => "/edu/student/classroom.php?session_id={$sessionId}",
+            'join_url'      => "/student/classroom.php?session_id={$sessionId}",
             'qr_payload'    => "EDUSYNC:CLASSROOM:{$sessionId}:{$code}",
             'title'         => $pres['title'] ?? 'Lecture',
             'current_slide' => 1,
@@ -868,7 +868,7 @@ class ClassroomService {
                 "Your doubt '{$q['question_text']}' was answered: '{$sanitized}'", 
                 "classes", 
                 "normal", 
-                "/edu/student/classroom.php?session_id={$q['session_id']}"
+                "/student/classroom.php?session_id={$q['session_id']}"
             );
         }
 

@@ -13,7 +13,7 @@ $meetingId = (int)($_GET['meeting_id'] ?? 0);
         <h3 class="fw-bold text-dark mb-1"><i class="bi bi-camera-fill text-primary me-2"></i>Complete Mentoring Meeting</h3>
         <p class="text-muted small mb-0">Record mentoring outcomes, upload supporting meeting photographs, and finalize meeting completion.</p>
     </div>
-    <a href="/edu/faculty/mentor.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Mentor Dashboard</a>
+    <a href="<?= APP_BASE_PATH ?>/faculty/mentor.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Mentor Dashboard</a>
 </div>
 
 <div id="completeMeetingAlert"></div>
@@ -189,7 +189,7 @@ function toggleFollowDate() {
 }
 
 async function loadMeetingCompletionData() {
-    const res = await fetch(`/edu/api/mentor/meeting-complete.php?meeting_id=${meetingId}`);
+    const res = await fetch(`/api/mentor/meeting-complete.php?meeting_id=${meetingId}`);
     const j = await res.json();
     if (!j.success) {
         showAlert(j.message || 'Unable to load meeting.', 'danger');
@@ -248,7 +248,7 @@ async function loadMeetingCompletionData() {
         document.getElementById('completeMeetingAlert').innerHTML = `
             <div class="alert alert-success d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div><i class="bi bi-lock-fill me-2"></i><strong>Meeting Completed &amp; Closed:</strong> This mentoring meeting report is finalized and locked.</div>
-                <a href="/edu/faculty/mentor.php" class="btn btn-sm btn-success">Back to Mentor Dashboard</a>
+                <a href="<?= APP_BASE_PATH ?>/faculty/mentor.php" class="btn btn-sm btn-success">Back to Mentor Dashboard</a>
             </div>`;
     }
 
@@ -270,7 +270,7 @@ function renderSavedGallery() {
         <div class="col-6 col-md-3">
             <div class="card border h-100 overflow-hidden shadow-sm">
                 <div class="position-relative" style="cursor:pointer;" onclick="openLightbox(${p.id}, '${esc(p.original_filename)}', '${esc(p.uploaded_at)}', '${esc(locText)}', '${esc(gpsText)}')">
-                    <img src="/edu/api/mentor/photo.php?id=${p.id}" alt="${esc(p.original_filename)}"
+                    <img src="<?= APP_BASE_PATH ?>/api/mentor/photo.php?id=${p.id}" alt="${esc(p.original_filename)}"
                          style="height:150px; width:100%; object-fit:cover; display:block;">
                     <div class="position-absolute bottom-0 start-0 end-0 px-2 py-1 text-white text-truncate"
                          style="background:rgba(15,23,42,0.75); font-size:0.7rem;">
@@ -293,7 +293,7 @@ function renderSavedGallery() {
 function openLightbox(id, name, dt, loc, gps) {
     const locInfo = loc ? ` • 📍 ${loc}${gps ? ' (' + gps + ')' : ''}` : '';
     document.getElementById('lightboxTitle').textContent = `${name} (${dt})${locInfo}`;
-    document.getElementById('lightboxImg').src = `/edu/api/mentor/photo.php?id=${id}`;
+    document.getElementById('lightboxImg').src = `/api/mentor/photo.php?id=${id}`;
     new bootstrap.Modal(document.getElementById('photoLightboxModal')).show();
 }
 
@@ -365,7 +365,7 @@ function sendFormWithProgress(formData) {
             }
         });
         xhr.addEventListener('error', () => reject(new Error('Network upload error.')));
-        xhr.open('POST', '/edu/api/mentor/meeting-complete.php');
+        xhr.open('POST', '/api/mentor/meeting-complete.php');
         xhr.send(formData);
     });
 }
@@ -404,7 +404,7 @@ async function deleteSavedPhoto(photoId) {
     fd.append('meeting_id', meetingId);
     fd.append('photo_id', photoId);
     fd.append('csrf_token', document.getElementById('csrfTokenInput').value);
-    const res = await fetch('/edu/api/mentor/meeting-complete.php', { method: 'POST', body: fd });
+    const res = await fetch('/api/mentor/meeting-complete.php', { method: 'POST', body: fd });
     const j = await res.json();
     showAlert(j.message, j.success ? 'success' : 'danger');
     if (j.success) loadMeetingCompletionData();

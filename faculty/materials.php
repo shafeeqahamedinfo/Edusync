@@ -90,7 +90,7 @@ $subjects = $db->query("SELECT * FROM subjects WHERE status='active' ORDER BY su
 
 <script>
 async function loadMaterials() {
-    const res = await EduSync.api('/edu/api/materials/list.php');
+    const res = await EduSync.api('/api/materials/list.php');
     const tbody = document.getElementById('materialsBody');
     if (res.success && Array.isArray(res.data)) {
         if (!res.data.length) {
@@ -108,7 +108,7 @@ async function loadMaterials() {
                 <td><span class="badge bg-secondary-subtle text-secondary text-uppercase">${m.file_type}</span></td>
                 <td><small class="text-muted font-mono">${m.uploaded_at}</small></td>
                 <td class="text-end">
-                    <a href="/edu/${m.file_path}" target="_blank" class="btn btn-sm btn-outline-secondary py-1 px-2" download title="Download">
+                    <a href="/${m.file_path}" target="_blank" class="btn btn-sm btn-outline-secondary py-1 px-2" download title="Download">
                         <i class="bi bi-download"></i>
                     </a>
                     <button class="btn btn-sm btn-light border p-1 px-2 text-danger ms-1" onclick="deleteMaterial(${m.id})" title="Delete">
@@ -124,7 +124,7 @@ async function uploadMaterial(e) {
     e.preventDefault();
     const form = document.getElementById('materialForm');
     const formData = new FormData(form);
-    const res = await EduSync.api('/edu/api/materials/upload.php', 'POST', formData);
+    const res = await EduSync.api('/api/materials/upload.php', 'POST', formData);
     if (res.success) {
         EduSync.toast(res.message, 'success');
         bootstrap.Modal.getInstance(document.getElementById('uploadMaterialModal')).hide();
@@ -137,7 +137,7 @@ async function uploadMaterial(e) {
 
 async function deleteMaterial(id) {
     if (!confirm('Are you sure you want to delete this study material?')) return;
-    const res = await EduSync.api(`/edu/api/materials/delete.php?material_id=${id}`, 'POST', { material_id: id });
+    const res = await EduSync.api(`/api/materials/delete.php?material_id=${id}`, 'POST', { material_id: id });
     if (res.success) {
         EduSync.toast('Material deleted.', 'success');
         loadMaterials();

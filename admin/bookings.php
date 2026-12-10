@@ -27,8 +27,8 @@ $classrooms = $db->query("SELECT id, classroom_name, room_number FROM classrooms
         <p class="text-muted small mb-0">Designate one approval staff member, manage maintenance blocks, and monitor all department classroom bookings.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="/edu/admin/classrooms.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-geo-alt-fill me-1"></i>Manage Classrooms</a>
-        <a href="/edu/admin/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+        <a href="<?= APP_BASE_PATH ?>/admin/classrooms.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-geo-alt-fill me-1"></i>Manage Classrooms</a>
+        <a href="<?= APP_BASE_PATH ?>/admin/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
     </div>
 </div>
 
@@ -172,7 +172,7 @@ function showHodAlert(msg, type = 'success') {
 }
 
 async function loadHodBookingsOverview() {
-    const res = await fetch('/edu/api/bookings/hod-authority.php?action=overview');
+    const res = await fetch('/api/bookings/hod-authority.php?action=overview');
     const j = await res.json();
     if (!j.success) return;
     hodCsrf = j.data.csrf_token;
@@ -225,7 +225,7 @@ async function loadHodBookingsOverview() {
 
 document.getElementById('designateForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const res = await fetch('/edu/api/bookings/hod-authority.php', {
+    const res = await fetch('/api/bookings/hod-authority.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             action: 'designate_approver',
@@ -241,7 +241,7 @@ document.getElementById('designateForm').addEventListener('submit', async (e) =>
 
 document.getElementById('maintForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const res = await fetch('/edu/api/bookings/hod-authority.php', {
+    const res = await fetch('/api/bookings/hod-authority.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             action: 'save_maintenance',
@@ -260,7 +260,7 @@ document.getElementById('maintForm').addEventListener('submit', async (e) => {
 });
 
 async function toggleMaint(id, status) {
-    await fetch('/edu/api/bookings/hod-authority.php', {
+    await fetch('/api/bookings/hod-authority.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'toggle_maintenance', id, status, csrf_token: hodCsrf })
     });
@@ -274,7 +274,7 @@ function initHodCalendar() {
         headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
         height: 560,
         events: async (info, successCb) => {
-            const res = await fetch(`/edu/api/bookings/staff-portal.php?action=calendar&start=${info.startStr.substring(0,10)}&end=${info.endStr.substring(0,10)}`);
+            const res = await fetch(`/api/bookings/staff-portal.php?action=calendar&start=${info.startStr.substring(0,10)}&end=${info.endStr.substring(0,10)}`);
             const j = await res.json();
             successCb(j.success ? j.data.events : []);
         }

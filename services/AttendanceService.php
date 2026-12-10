@@ -1603,7 +1603,7 @@ class AttendanceService {
                             "Your attendance for {$session['subject_name']} has been marked as {$status}." . ($reason ? " (Note: {$reason})" : ""),
                             'attendance',
                             'normal',
-                            '/edu/student/attendance.php'
+                            '/student/attendance.php'
                         );
                     }
                 } catch (Exception $notifE) {}
@@ -2163,7 +2163,7 @@ class AttendanceService {
                     "Your attendance for {$session['subject_name']} on {$sessDate} was updated from {$oldStatus} to {$newStatus}. Reason: {$reason}",
                     'attendance',
                     'normal',
-                    '/edu/student/attendance.php'
+                    '/student/attendance.php'
                 );
             } catch (Exception $e) {}
         }

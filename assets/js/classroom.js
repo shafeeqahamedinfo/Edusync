@@ -22,7 +22,7 @@ class StudentClassroomViewer {
         if (this.hasEnded) return;
 
         try {
-            const res = await EduSync.api(`/edu/api/presentation/get-state.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/presentation/get-state.php?session_id=${this.sessionId}`);
             if (res.success && res.data) {
                 const data = res.data;
 
@@ -92,7 +92,7 @@ class StudentClassroomViewer {
         // Sync document frame if available
         const docFrame = document.getElementById('student-pdf-viewer') || document.getElementById('student-pdf-frame');
         if (docFrame && filePath) {
-            docFrame.src = `/edu/${filePath}#page=${current}&zoom=page-fit`;
+            docFrame.src = `/${filePath}#page=${current}&zoom=page-fit`;
         }
     }
 
@@ -108,8 +108,8 @@ class StudentClassroomViewer {
                         <h3 class="fw-bold text-dark">Classroom Session Ended</h3>
                         <p class="text-muted mb-4">The instructor has concluded this interactive presentation. Please provide your valuable feedback for this session.</p>
                         <div class="d-flex gap-2 justify-content-center">
-                            <a href="/edu/student/feedback.php?session_id=${this.sessionId}" class="btn btn-primary px-4 py-2"><i class="bi bi-star-fill me-1"></i>Give Feedback</a>
-                            <a href="/edu/student/dashboard.php" class="btn btn-outline-secondary px-4 py-2">Back to Dashboard</a>
+                            <a href="/student/feedback.php?session_id=${this.sessionId}" class="btn btn-primary px-4 py-2"><i class="bi bi-star-fill me-1"></i>Give Feedback</a>
+                            <a href="/student/dashboard.php" class="btn btn-outline-secondary px-4 py-2">Back to Dashboard</a>
                         </div>
                     </div>
                 </div>
@@ -127,7 +127,7 @@ class StudentClassroomViewer {
         }
 
         try {
-            const res = await EduSync.api('/edu/api/questions/create.php', 'POST', {
+            const res = await EduSync.api('/api/questions/create.php', 'POST', {
                 session_id: this.sessionId,
                 question: text
             });
@@ -152,7 +152,7 @@ class StudentClassroomViewer {
 
     async loadQuestions() {
         try {
-            const res = await EduSync.api(`/edu/api/questions/list.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/questions/list.php?session_id=${this.sessionId}`);
             const listEl = document.getElementById('student-questions-list');
             if (!listEl) return;
 
@@ -212,7 +212,7 @@ class StudentClassroomViewer {
         }
 
         try {
-            const res = await EduSync.api('/edu/api/polls/vote.php', 'POST', {
+            const res = await EduSync.api('/api/polls/vote.php', 'POST', {
                 poll_id: this.lastPollId,
                 option_id: selected.value
             });

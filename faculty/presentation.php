@@ -285,7 +285,7 @@ function handleFileSelected(input) {
 }
 
 async function loadPresentations(autoSelectId = null) {
-    const res = await EduSync.api('/edu/api/presentation/list.php');
+    const res = await EduSync.api('/api/presentation/list.php');
     const tbody = document.getElementById('presentationTableBody');
     const countBadge = document.getElementById('deckCountBadge');
 
@@ -329,7 +329,7 @@ async function loadPresentations(autoSelectId = null) {
                             <i class="bi bi-broadcast me-1"></i>Start
                         </button>
                         ${p.file_path ? `
-                            <a href="/edu/${p.file_path}" download class="btn btn-sm btn-outline-secondary py-1 px-2" title="Download">
+                            <a href="/${p.file_path}" download class="btn btn-sm btn-outline-secondary py-1 px-2" title="Download">
                                 <i class="bi bi-download"></i>
                             </a>
                         ` : ''}
@@ -402,7 +402,7 @@ function previewPresentation(presId, scrollIntoView = true) {
     }
 
     if (deck.file_path && ext === 'pdf') {
-        const fileUrl = `/edu/${deck.file_path}`;
+        const fileUrl = `/${deck.file_path}`;
         iframe.src = `${fileUrl}#page=1&zoom=page-width&navpanes=0`;
         wrapper.style.display = 'block';
         placeholder.style.display = 'none';
@@ -460,7 +460,7 @@ function stepViewerPage(delta) {
 
     currentViewerPage = next;
     const iframe = document.getElementById('viewerDocIframe');
-    iframe.src = `/edu/${currentDeck.file_path}#page=${next}&zoom=page-width&navpanes=0`;
+    iframe.src = `/${currentDeck.file_path}#page=${next}&zoom=page-width&navpanes=0`;
 
     const pageBadge = document.getElementById('viewerPageBadge');
     if (pageBadge) pageBadge.textContent = `Page ${next} / ${maxPages}`;
@@ -509,10 +509,10 @@ async function launchClassroom(e) {
     const form = document.getElementById('launchForm');
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
-    const res = await EduSync.api('/edu/api/classroom/start.php', 'POST', payload);
+    const res = await EduSync.api('/api/classroom/start.php', 'POST', payload);
     if (res.success && res.data) {
         EduSync.toast('Interactive Classroom & GPS Attendance Tracking Started!', 'success');
-        window.location.href = `/edu/faculty/start-classroom.php?session_id=${res.data.session_id}`;
+        window.location.href = (window.APP_BASE || '') + `/faculty/start-classroom.php?session_id=${res.data.session_id}`;
     } else {
         EduSync.toast(res.message || 'Error launching classroom', 'danger');
     }
@@ -529,7 +529,7 @@ async function uploadPresentation(e) {
 
     const formData = new FormData(form);
     try {
-        const res = await EduSync.api('/edu/api/presentation/upload.php', 'POST', formData);
+        const res = await EduSync.api('/api/presentation/upload.php', 'POST', formData);
         if (res.success) {
             EduSync.toast(res.message || 'Deck uploaded successfully!', 'success');
             bootstrap.Modal.getInstance(document.getElementById('uploadModal')).hide();
@@ -555,7 +555,7 @@ async function deletePresentation(presId, title) {
     }
 
     try {
-        const res = await EduSync.api('/edu/api/presentation/delete.php', 'POST', { id: presId });
+        const res = await EduSync.api('/api/presentation/delete.php', 'POST', { id: presId });
         if (res.success) {
             EduSync.toast('Presentation deleted successfully.', 'success');
             if (currentDeck && currentDeck.id === presId) {

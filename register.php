@@ -6,7 +6,7 @@ require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/middleware/auth.php';
 
 if (isLoggedIn()) {
-    header("Location: /edu/student/dashboard.php");
+    header("Location: " . APP_BASE_PATH . "/student/dashboard.php");
     exit;
 }
 
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $studentId = (int)$db->lastInsertId();
 
                 // Create welcome notification
-                $notifStmt = $db->prepare("INSERT INTO notifications (user_id, title, message, type, link) VALUES (?, 'Welcome to EduSync', 'Your account has been registered. You can now access your timetable and scan attendance.', 'general', '/edu/student/dashboard.php')");
+                $notifStmt = $db->prepare("INSERT INTO notifications (user_id, title, message, type, link) VALUES (?, 'Welcome to EduSync', 'Your account has been registered. You can now access your timetable and scan attendance.', 'general', '/student/dashboard.php')");
                 $notifStmt->execute([$userId]);
 
                 logAudit($userId, 'STUDENT_REGISTER', 'students', $studentId, "Student registered with register number $regNo");
@@ -81,8 +81,8 @@ $pageTitle = 'Student Registration - EduSync Platform';
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="/edu/assets/css/style.css">
-    <link rel="stylesheet" href="/edu/assets/css/responsive.css">
+    <link rel="stylesheet" href="<?= APP_BASE_PATH ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= APP_BASE_PATH ?>/assets/css/responsive.css">
     
     <style>
         body {
@@ -111,7 +111,7 @@ $pageTitle = 'Student Registration - EduSync Platform';
 
 <div class="reg-card p-4 p-md-5">
     <div class="text-center mb-4">
-        <a href="/edu/" class="d-inline-flex align-items-center gap-2 mb-2 text-decoration-none">
+        <a href="<?= APP_BASE_PATH ?>/" class="d-inline-flex align-items-center gap-2 mb-2 text-decoration-none">
             <div class="brand-icon" style="width:40px; height:40px; font-size:1.2rem;">
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
@@ -133,7 +133,7 @@ $pageTitle = 'Student Registration - EduSync Platform';
             <i class="bi bi-check-circle-fill fs-3 text-success d-block mb-1"></i>
             <h5 class="fw-bold text-success mb-1">Registration Successful!</h5>
             <p class="small text-muted mb-3"><?= htmlspecialchars($success) ?></p>
-            <a href="/edu/login.php?role=Student" class="btn btn-success btn-sm px-4">Sign In Now</a>
+            <a href="<?= APP_BASE_PATH ?>/login.php?role=Student" class="btn btn-success btn-sm px-4">Sign In Now</a>
         </div>
     <?php else: ?>
 
@@ -200,7 +200,7 @@ $pageTitle = 'Student Registration - EduSync Platform';
     </form>
 
     <div class="text-center mt-4 small text-muted">
-        Already registered? <a href="/edu/login.php" class="text-primary fw-semibold">Sign in here</a>
+        Already registered? <a href="<?= APP_BASE_PATH ?>/login.php" class="text-primary fw-semibold">Sign in here</a>
     </div>
 
     <?php endif; ?>

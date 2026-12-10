@@ -139,7 +139,7 @@ $sections = $db->query("SELECT * FROM sections ORDER BY name")->fetchAll();
 let assignments = [];
 
 async function loadAssignments() {
-    const res = await EduSync.api('/edu/api/assignments/list.php');
+    const res = await EduSync.api('/api/assignments/list.php');
     const tbody = document.getElementById('facAssignmentsBody');
     if (res.success && Array.isArray(res.data)) {
         assignments = res.data;
@@ -175,7 +175,7 @@ async function createAssignment(e) {
     e.preventDefault();
     const form = document.getElementById('createAsgForm');
     const formData = new FormData(form);
-    const res = await EduSync.api('/edu/api/assignments/create.php', 'POST', formData);
+    const res = await EduSync.api('/api/assignments/create.php', 'POST', formData);
     if (res.success) {
         EduSync.toast(res.message, 'success');
         bootstrap.Modal.getInstance(document.getElementById('createAssignmentModal')).hide();
@@ -192,7 +192,7 @@ async function openSubmissionsModal(asgId, title, maxMarks) {
     tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">Loading submissions...</td></tr>`;
     new bootstrap.Modal(document.getElementById('submissionsModal')).show();
 
-    const res = await EduSync.api(`/edu/api/assignments/submissions.php?assignment_id=${asgId}`);
+    const res = await EduSync.api(`/api/assignments/submissions.php?assignment_id=${asgId}`);
     if (res.success && Array.isArray(res.data)) {
         if (!res.data.length) {
             tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No students have submitted this assignment yet.</td></tr>`;
@@ -206,7 +206,7 @@ async function openSubmissionsModal(asgId, title, maxMarks) {
                 </td>
                 <td><small class="text-secondary">${s.submission_text || 'No text submitted'}</small></td>
                 <td>
-                    ${s.file_path ? `<a href="/edu/${s.file_path}" target="_blank" class="btn btn-xs btn-outline-secondary py-0 px-2" download><i class="bi bi-paperclip me-1"></i>File</a>` : '<span class="text-muted small">None</span>'}
+                    ${s.file_path ? `<a href="/${s.file_path}" target="_blank" class="btn btn-xs btn-outline-secondary py-0 px-2" download><i class="bi bi-paperclip me-1"></i>File</a>` : '<span class="text-muted small">None</span>'}
                 </td>
                 <td><small class="text-muted">${s.submitted_at}</small></td>
                 <td style="width:120px;">
@@ -234,7 +234,7 @@ async function saveGrade(submissionId) {
         return;
     }
 
-    const res = await EduSync.api('/edu/api/assignments/grade.php', 'POST', {
+    const res = await EduSync.api('/api/assignments/grade.php', 'POST', {
         submission_id: submissionId,
         marks_obtained: parseFloat(marks),
         feedback: feedback

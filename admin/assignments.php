@@ -38,7 +38,7 @@ requireRole('Admin');
 
 <script>
 async function loadAssignments() {
-    const res = await EduSync.api('/edu/api/assignments/list.php');
+    const res = await EduSync.api('/api/assignments/list.php');
     const tbody = document.getElementById('assignmentsTableBody');
     if (res.success && Array.isArray(res.data)) {
         if (!res.data.length) {

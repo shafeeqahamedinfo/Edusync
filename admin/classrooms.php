@@ -146,7 +146,7 @@ let modalMarker = null;
 let modalCircle = null;
 
 async function loadClassrooms() {
-    const res = await EduSync.api('/edu/api/classrooms/list.php');
+    const res = await EduSync.api('/api/classrooms/list.php');
     if (res.success && Array.isArray(res.data)) {
         classroomData = res.data;
         renderClassroomTable();
@@ -286,7 +286,7 @@ async function saveClassroom(e) {
     const form = document.getElementById('classroomForm');
     const formData = new FormData(form);
 
-    const res = await EduSync.api('/edu/api/classrooms/index.php', 'POST', formData);
+    const res = await EduSync.api('/api/classrooms/index.php', 'POST', formData);
     if (res.success) {
         EduSync.toast(res.message, 'success');
         bootstrap.Modal.getInstance(document.getElementById('classroomModal')).hide();
@@ -298,7 +298,7 @@ async function saveClassroom(e) {
 
 async function deleteClassroom(id) {
     if (!confirm('Are you sure you want to delete this classroom?')) return;
-    const res = await EduSync.api(`/edu/api/classrooms/index.php?id=${id}`, 'DELETE');
+    const res = await EduSync.api(`/api/classrooms/index.php?id=${id}`, 'DELETE');
     if (res.success) {
         EduSync.toast(res.message, 'success');
         loadClassrooms();

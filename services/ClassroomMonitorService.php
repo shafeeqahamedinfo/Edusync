@@ -619,7 +619,7 @@ class ClassroomMonitorService
                 "Live Classroom Entry Request: {$student['name']}",
                 "{$student['name']} ({$student['register_number']}) requested approval to join {$session['subject_code']} ({$session['presentation_title']}).",
                 'high',
-                "/edu/faculty/start-classroom.php?session_id={$sessionId}"
+                "/faculty/start-classroom.php?session_id={$sessionId}"
             );
         }
 
@@ -1265,7 +1265,7 @@ class ClassroomMonitorService
                 "Warning 2/{$maxLimit} Alert: {$student['name']}",
                 "{$student['name']} ({$student['register_number']}) recorded violation {$newCount}/{$maxLimit} ({$violationType}) in {$session['subject_code']}.",
                 'high',
-                "/edu/faculty/dashboard.php"
+                "/faculty/dashboard.php"
             );
         } elseif ($notifyStrikeLevel === 3) {
             self::notifyUserSafely(
@@ -1273,7 +1273,7 @@ class ClassroomMonitorService
                 "Re-entry Required ({$newCount}/{$maxLimit}): {$student['name']}",
                 "{$student['name']} ({$student['register_number']}) reached {$newCount}/{$maxLimit} violations ({$violationType}) in {$session['subject_code']}. Classroom access is paused pending your re-entry approval.",
                 'urgent',
-                "/edu/faculty/dashboard.php"
+                "/faculty/dashboard.php"
             );
         }
 
@@ -1422,7 +1422,7 @@ class ClassroomMonitorService
                 "Re-entry Request: {$student['name']}",
                 "{$student['name']} ({$student['register_number']}) requested re-entry permission in {$session['subject_code']} ({$session['presentation_title']}).",
                 'urgent',
-                "/edu/faculty/dashboard.php"
+                "/faculty/dashboard.php"
             );
         }
 
@@ -1707,7 +1707,7 @@ class ClassroomMonitorService
                     "{$kind}: {$session['subject_code']}",
                     "Your instructor approved your request for {$session['presentation_title']}. You may enter the live classroom now.",
                     'high',
-                    "/edu/student/classroom.php?session_id={$sessionId}"
+                    "/student/classroom.php?session_id={$sessionId}"
                 );
             } else {
                 $kind = ($req['request_type'] === 'REENTRY') ? 'Re-entry Rejected' : 'Classroom Entry Rejected';
@@ -1716,7 +1716,7 @@ class ClassroomMonitorService
                     "{$kind}: {$session['subject_code']}",
                     "Your instructor did not approve entry to {$session['presentation_title']}." . ($cleanReason ? " Reason: {$cleanReason}" : ""),
                     'urgent',
-                    "/edu/student/join-classroom.php"
+                    "/student/join-classroom.php"
                 );
             }
         }

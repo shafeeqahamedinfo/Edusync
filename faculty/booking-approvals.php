@@ -11,7 +11,7 @@ $user = requireRole('Faculty');
 $facultyId = (int)($user['faculty_id'] ?? 0);
 
 if (!ClassroomBookingAuthorityService::isDesignatedApprover($facultyId)) {
-    header('Location: /edu/faculty/dashboard.php?error=unauthorized_access');
+    header('Location: ' . APP_BASE_PATH . '/faculty/dashboard.php?error=unauthorized_access');
     exit;
 }
 ?>
@@ -22,7 +22,7 @@ if (!ClassroomBookingAuthorityService::isDesignatedApprover($facultyId)) {
         <h3 class="fw-bold text-dark mb-1"><i class="bi bi-shield-check text-primary me-2"></i>Classroom Booking Approval Console</h3>
         <p class="text-muted small mb-0">Review staff classroom booking requests, recheck timetable &amp; room conflicts, and approve or reject with remarks.</p>
     </div>
-    <a href="/edu/faculty/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+    <a href="<?= APP_BASE_PATH ?>/faculty/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
 </div>
 
 <div id="approverAlert"></div>
@@ -90,7 +90,7 @@ function showApAlert(msg, type = 'success') {
 }
 
 async function loadApOverview() {
-    const res = await fetch('/edu/api/bookings/approver.php?action=overview');
+    const res = await fetch('/api/bookings/approver.php?action=overview');
     const j = await res.json();
     if (!j.success) return;
     apCsrf = j.data.csrf_token;
@@ -103,7 +103,7 @@ async function loadApOverview() {
 
 async function loadApproverRequests() {
     const st = document.getElementById('apStatusFilter').value;
-    const res = await fetch(`/edu/api/bookings/approver.php?action=requests&status=${encodeURIComponent(st)}`);
+    const res = await fetch(`/api/bookings/approver.php?action=requests&status=${encodeURIComponent(st)}`);
     const j = await res.json();
     const tbody = document.getElementById('apRequestsBody');
     if (!j.success || !j.data.requests.length) {
@@ -129,7 +129,7 @@ async function openApDetail(id) {
     modal.show();
     const box = document.getElementById('apDetailBody');
     box.innerHTML = '<div class="text-center py-4 text-muted">Running live timetable &amp; booking conflict recheck...</div>';
-    const res = await fetch(`/edu/api/bookings/approver.php?action=request_detail&booking_id=${id}`);
+    const res = await fetch(`/api/bookings/approver.php?action=request_detail&booking_id=${id}`);
     const j = await res.json();
     if (!j.success) { box.innerHTML = `<div class="alert alert-danger">${esc(j.message)}</div>`; return; }
 
@@ -180,7 +180,7 @@ async function decideBooking(id, action) {
         payload.note = text;
     }
 
-    const res = await fetch('/edu/api/bookings/approver.php', {
+    const res = await fetch('/api/bookings/approver.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
     });
     const j = await res.json();

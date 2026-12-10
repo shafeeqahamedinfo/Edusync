@@ -270,11 +270,11 @@ class ReminderService {
         if ($role === 'Student') {
             $title = "Upcoming Class: {$tt['subject_code']} - {$room}";
             $message = "Period {$tt['period_number']} ({$tt['subject_name']}) begins at {$time} in {$room}. Faculty: {$tt['faculty_name']}.";
-            $targetUrl = "/edu/student/timetable.php";
+            $targetUrl = "/student/timetable.php";
         } else {
             $title = "Teaching Reminder: {$tt['subject_code']} ({$tt['section_name']})";
             $message = "Your lecture for {$tt['subject_name']} begins at {$time} in Room {$room}.";
-            $targetUrl = "/edu/faculty/attendance.php";
+            $targetUrl = "/faculty/attendance.php";
         }
 
         $notifId = NotificationService::send($userId, $title, $message, 'classes', 'high', $targetUrl);
@@ -317,7 +317,7 @@ class ReminderService {
         $room = $tt['classroom_name'] ?: $tt['room_number'];
         $title = "Attendance Reminder: {$tt['subject_code']} ({$tt['section_name']})";
         $message = "Class period in Room {$room} has begun and attendance has not been initiated. Please launch attendance.";
-        $targetUrl = "/edu/faculty/attendance.php";
+        $targetUrl = "/faculty/attendance.php";
 
         $notifId = NotificationService::send($userId, $title, $message, 'attendance', 'urgent', $targetUrl);
         return $notifId > 0;
@@ -340,7 +340,7 @@ class ReminderService {
 
         $title = "Attendance Closing Soon: {$ses['subject_code']}";
         $message = "Your live attendance session is approaching its scheduled close time. Please finalize marks.";
-        $targetUrl = "/edu/faculty/attendance.php";
+        $targetUrl = "/faculty/attendance.php";
 
         $notifId = NotificationService::send($userId, $title, $message, 'attendance', 'high', $targetUrl);
         return $notifId > 0;
@@ -359,7 +359,7 @@ class ReminderService {
         $deadlineStr = date('M j, h:i A', strtotime($asn['deadline']));
         $title = "Assignment Due Reminder: {$asn['title']}";
         $message = "Submission deadline is {$deadlineStr}. Please submit your work before cutoff.";
-        $targetUrl = "/edu/student/assignments.php";
+        $targetUrl = "/student/assignments.php";
 
         $notifId = NotificationService::send($userId, $title, $message, 'assignments', 'high', $targetUrl);
         return $notifId > 0;

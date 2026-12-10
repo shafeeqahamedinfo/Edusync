@@ -25,11 +25,11 @@ if ($sessionId > 0) {
         }
         $allowedStatesOnClassroomPage = ['ACTIVE', 'REENTRY_APPROVAL_REQUIRED', 'BLOCKED', 'ENDED'];
         if (!in_array($prePartStatus, $allowedStatesOnClassroomPage, true)) {
-            header("Location: /edu/student/join-classroom.php?session_id={$sessionId}");
+            header("Location: " . APP_BASE_PATH . "/student/join-classroom.php?session_id={$sessionId}");
             exit;
         }
     } catch (Exception $e) {
-        header("Location: /edu/student/join-classroom.php?session_id={$sessionId}");
+        header("Location: " . APP_BASE_PATH . "/student/join-classroom.php?session_id={$sessionId}");
         exit;
     }
 }
@@ -42,7 +42,7 @@ if (!$sessionId) {
     <div class="card card-custom p-5 text-center my-4">
         <h4 class="fw-bold text-dark">No Classroom Session Specified</h4>
         <p class="text-muted mb-4">Please enter a valid 6-digit classroom PIN or select an active session from your section.</p>
-        <a href="/edu/student/join-classroom.php" class="btn btn-primary px-4 py-2 mx-auto">
+        <a href="<?= APP_BASE_PATH ?>/student/join-classroom.php" class="btn btn-primary px-4 py-2 mx-auto">
             <i class="bi bi-box-arrow-in-right me-1"></i>Enter Classroom PIN
         </a>
     </div>';
@@ -58,7 +58,7 @@ if (!$session) {
     <div class="alert alert-danger p-4 my-4 shadow-sm">
         <h5 class="fw-bold mb-1">Classroom Session Not Found</h5>
         <p class="mb-3">This live presentation does not exist or may have expired.</p>
-        <a href="/edu/student/join-classroom.php" class="btn btn-outline-danger btn-sm">Return to Join Classroom</a>
+        <a href="<?= APP_BASE_PATH ?>/student/join-classroom.php" class="btn btn-outline-danger btn-sm">Return to Join Classroom</a>
     </div>';
     require_once __DIR__ . '/../includes/footer.php';
     exit;
@@ -74,7 +74,7 @@ if ($studentSecId !== (int)$session['section_id']) {
     <div class="alert alert-warning p-4 my-4 shadow-sm">
         <h5 class="fw-bold mb-1"><i class="bi bi-shield-lock-fill me-2 text-danger"></i>Classroom Access Restricted</h5>
         <p class="mb-3">This live classroom lecture is exclusive to <strong>Section ' . htmlspecialchars($session['section_name']) . '</strong>. You are enrolled in a different section.</p>
-        <a href="/edu/student/join-classroom.php" class="btn btn-primary btn-sm">Return to Join Classroom</a>
+        <a href="<?= APP_BASE_PATH ?>/student/join-classroom.php" class="btn btn-primary btn-sm">Return to Join Classroom</a>
     </div>';
     require_once __DIR__ . '/../includes/footer.php';
     exit;
@@ -105,7 +105,7 @@ $exitReason       = $pMeta['exit_reason'] ?? null;
 $csrfToken        = ClassroomMonitorService::getCsrfToken();
 ?>
 
-<link rel="stylesheet" href="/edu/assets/css/classroom-interactive.css?v=<?= time() ?>">
+<link rel="stylesheet" href="<?= APP_BASE_PATH ?>/assets/css/classroom-interactive.css?v=<?= time() ?>">
 
 <?php $needsStaffReentry = in_array($participationStatus, ['REENTRY_APPROVAL_REQUIRED', 'BLOCKED'], true) || ($participationStatus === 'ENDED' && $periodNumber >= ClassroomMonitorService::FREE_ENTRY_LIMIT); ?>
 <?php if ($session['status'] !== 'ended' && $needsStaffReentry): ?>
@@ -217,15 +217,15 @@ $csrfToken        = ClassroomMonitorService::getCsrfToken();
 
                     <hr class="my-3">
                     <div class="d-flex gap-2">
-                        <a href="/edu/student/dashboard.php" class="btn btn-outline-secondary btn-sm flex-fill">Dashboard</a>
-                        <a href="/edu/student/join-classroom.php" class="btn btn-outline-primary btn-sm flex-fill">Join Classroom</a>
+                        <a href="<?= APP_BASE_PATH ?>/student/dashboard.php" class="btn btn-outline-secondary btn-sm flex-fill">Dashboard</a>
+                        <a href="<?= APP_BASE_PATH ?>/student/join-classroom.php" class="btn btn-outline-primary btn-sm flex-fill">Join Classroom</a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="/edu/assets/js/classroom-monitor.js?v=<?= time() ?>"></script>
+    <script src="<?= APP_BASE_PATH ?>/assets/js/classroom-monitor.js?v=<?= time() ?>"></script>
     <script>
     const REENTRY_SESSION_ID = <?= (int)$sessionId ?>;
     const REENTRY_CSRF_TOKEN = <?= json_encode($csrfToken) ?>;
@@ -263,7 +263,7 @@ $csrfToken        = ClassroomMonitorService::getCsrfToken();
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending Request...';
         }
         try {
-            const res = await fetch('/edu/api/classroom/request-reentry.php', {
+            const res = await fetch('/api/classroom/request-reentry.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': REENTRY_CSRF_TOKEN },
                 body: JSON.stringify({
@@ -299,7 +299,7 @@ $csrfToken        = ClassroomMonitorService::getCsrfToken();
         if (reentryPollTimer) clearInterval(reentryPollTimer);
         reentryPollTimer = setInterval(async () => {
             try {
-                const res = await fetch(`/edu/api/classroom/request-status.php?session_id=${REENTRY_SESSION_ID}`).then(r => r.json());
+                const res = await fetch(`/api/classroom/request-status.php?session_id=${REENTRY_SESSION_ID}`).then(r => r.json());
                 if (!res.success || !res.data) return;
                 if (res.data.session_status === 'ended') {
                     clearInterval(reentryPollTimer);
@@ -355,14 +355,14 @@ $csrfToken        = ClassroomMonitorService::getCsrfToken();
         </div>
         <div class="d-flex justify-content-center flex-wrap gap-3">
             <?php if ($session['status'] !== 'ended' && $periodNumber < ClassroomMonitorService::FREE_ENTRY_LIMIT): ?>
-                <a href="/edu/student/join-classroom.php?session_id=<?= (int)$sessionId ?>" class="btn btn-success px-4 py-2 fw-semibold">
+                <a href="<?= APP_BASE_PATH ?>/student/join-classroom.php?session_id=<?= (int)$sessionId ?>" class="btn btn-success px-4 py-2 fw-semibold">
                     <i class="bi bi-fullscreen me-1"></i>Re-enter Classroom (<?= ClassroomMonitorService::FREE_ENTRY_LIMIT - $periodNumber ?> Free Entries Left)
                 </a>
             <?php endif; ?>
-            <a href="/edu/student/dashboard.php" class="btn btn-primary px-4 py-2 fw-semibold">
+            <a href="<?= APP_BASE_PATH ?>/student/dashboard.php" class="btn btn-primary px-4 py-2 fw-semibold">
                 <i class="bi bi-house-door me-1"></i>Return to Dashboard
             </a>
-            <a href="/edu/student/join-classroom.php" class="btn btn-outline-light px-4 py-2">
+            <a href="<?= APP_BASE_PATH ?>/student/join-classroom.php" class="btn btn-outline-light px-4 py-2">
                 <i class="bi bi-arrow-left me-1"></i>Back to Join Classroom
             </a>
         </div>
@@ -487,7 +487,7 @@ document.body.classList.add('live-classroom-lock-mode');
                 <small class="text-dark text-opacity-75">Your instructor has launched attendance for this scheduled class period.</small>
             </div>
         </div>
-        <a href="/edu/student/scan-attendance.php" class="btn btn-dark btn-sm fw-bold px-3 py-2">
+        <a href="<?= APP_BASE_PATH ?>/student/scan-attendance.php" class="btn btn-dark btn-sm fw-bold px-3 py-2">
             <i class="bi bi-camera me-1"></i>Mark Period Attendance
         </a>
     </div>
@@ -725,15 +725,15 @@ document.body.classList.add('live-classroom-lock-mode');
     </div>
 </div>
 
-<script src="/edu/assets/js/classroom-monitor.js?v=<?= time() ?>"></script>
-<script src="/edu/assets/js/student-classroom.js?v=<?= time() ?>"></script>
+<script src="<?= APP_BASE_PATH ?>/assets/js/classroom-monitor.js?v=<?= time() ?>"></script>
+<script src="<?= APP_BASE_PATH ?>/assets/js/student-classroom.js?v=<?= time() ?>"></script>
 <script>
 function confirmExitClassroom() {
     if (confirm('Are you sure you want to leave this live classroom? Once ended, you cannot rejoin this participation session.')) {
         if (window.classroomMonitor) {
             window.classroomMonitor.exitClassroomVoluntarily();
         } else {
-            window.location.href = '/edu/student/dashboard.php';
+            window.location.href = (window.APP_BASE || '') + '/student/dashboard.php';
         }
     }
 }
@@ -783,7 +783,7 @@ function scheduleNextGpsCheck(intervalSec) {
 async function submitClassroomGpsPayload(payload) {
     const badge = document.getElementById('student-gps-badge');
     try {
-        const res = await fetch('/edu/api/classroom/verify-location.php', {
+        const res = await fetch('/api/classroom/verify-location.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

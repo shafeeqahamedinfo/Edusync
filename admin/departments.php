@@ -84,7 +84,7 @@ requireRole('Admin');
 let deptData = [];
 
 async function loadDepts() {
-    const res = await EduSync.api('/edu/api/departments/list.php');
+    const res = await EduSync.api('/api/departments/list.php');
     if (res.success && Array.isArray(res.data)) {
         deptData = res.data;
         renderDeptTable();
@@ -136,7 +136,7 @@ async function saveDept(e) {
     e.preventDefault();
     const form = document.getElementById('deptForm');
     const formData = new FormData(form);
-    const res = await EduSync.api('/edu/api/departments/save.php', 'POST', formData);
+    const res = await EduSync.api('/api/departments/save.php', 'POST', formData);
     if (res.success) {
         EduSync.toast(res.message, 'success');
         bootstrap.Modal.getInstance(document.getElementById('deptModal')).hide();
@@ -148,7 +148,7 @@ async function saveDept(e) {
 
 async function deleteDept(id) {
     if (!confirm('Are you sure you want to remove this department? Associated records will be affected.')) return;
-    const res = await EduSync.api(`/edu/api/departments/index.php?id=${id}`, 'DELETE');
+    const res = await EduSync.api(`/api/departments/index.php?id=${id}`, 'DELETE');
     if (res.success) {
         EduSync.toast('Department removed.', 'success');
         loadDepts();

@@ -74,22 +74,22 @@ $studentActiveBooking = $bkStmt->fetch();
 
         <div class="row g-2 w-100 flex-lg-nowrap justify-content-lg-end" style="max-width: 100%;">
             <div class="col-6 col-sm-auto">
-                <a href="/edu/student/performance.php" class="btn btn-primary btn-sm w-100 py-2 px-3 shadow-sm text-decoration-none">
+                <a href="<?= APP_BASE_PATH ?>/student/performance.php" class="btn btn-primary btn-sm w-100 py-2 px-3 shadow-sm text-decoration-none">
                     <i class="bi bi-speedometer2 me-1"></i>Performance
                 </a>
             </div>
             <div class="col-6 col-sm-auto">
-                <a href="/edu/student/scan-attendance.php" class="btn btn-outline-primary btn-sm w-100 py-2 px-3 text-decoration-none">
+                <a href="<?= APP_BASE_PATH ?>/student/scan-attendance.php" class="btn btn-outline-primary btn-sm w-100 py-2 px-3 text-decoration-none">
                     <i class="bi bi-qr-code-scan me-1"></i>Scan QR
                 </a>
             </div>
             <div class="col-6 col-sm-auto">
-                <a href="/edu/student/join-classroom.php" class="btn btn-outline-secondary btn-sm w-100 py-2 px-3 text-decoration-none">
+                <a href="<?= APP_BASE_PATH ?>/student/join-classroom.php" class="btn btn-outline-secondary btn-sm w-100 py-2 px-3 text-decoration-none">
                     <i class="bi bi-box-arrow-in-right me-1"></i>Join Class
                 </a>
             </div>
             <div class="col-6 col-sm-auto">
-                <a href="/edu/student/mentor.php" class="btn btn-outline-success btn-sm w-100 py-2 px-3 text-decoration-none">
+                <a href="<?= APP_BASE_PATH ?>/student/mentor.php" class="btn btn-outline-success btn-sm w-100 py-2 px-3 text-decoration-none">
                     <i class="bi bi-person-heart me-1"></i>Mentor
                 </a>
             </div>
@@ -124,7 +124,7 @@ $studentActiveBooking = $bkStmt->fetch();
             </button>
         </div>
         <div class="d-none" id="dashNormalLogoutAction">
-            <a href="/edu/logout.php" class="btn btn-outline-danger btn-sm fw-semibold">
+            <a href="<?= APP_BASE_PATH ?>/logout.php" class="btn btn-outline-danger btn-sm fw-semibold">
                 <i class="bi bi-box-arrow-right me-1"></i>Logout Now
             </a>
         </div>
@@ -143,7 +143,7 @@ $studentActiveBooking = $bkStmt->fetch();
                 <div class="small text-muted">View your assigned faculty mentor profile, meeting history, and submit meeting requests.</div>
             </div>
         </div>
-        <a href="/edu/student/mentor.php" class="btn btn-success btn-sm px-3">Open Mentor Portal &rarr;</a>
+        <a href="<?= APP_BASE_PATH ?>/student/mentor.php" class="btn btn-success btn-sm px-3">Open Mentor Portal &rarr;</a>
     </div>
 </div>
 
@@ -169,7 +169,7 @@ $studentActiveBooking = $bkStmt->fetch();
                 <small class="text-muted d-block font-mono">Join Code:</small>
                 <span class="fs-4 fw-bold font-mono text-primary"><?= $liveClassroom['session_code'] ?></span>
             </div>
-            <a href="/edu/student/classroom.php?session_id=<?= $liveClassroom['id'] ?>" class="btn btn-primary px-4 py-2 fw-semibold">
+            <a href="/student/classroom.php?session_id=<?= $liveClassroom['id'] ?>" class="btn btn-primary px-4 py-2 fw-semibold">
                 <i class="bi bi-easel2-fill me-1"></i>Enter Live Presentation
             </a>
         </div>
@@ -219,7 +219,7 @@ $studentActiveBooking = $bkStmt->fetch();
                 <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-award-fill"></i></div>
             </div>
             <div class="stat-value font-mono" id="stat-cie-pct">--%</div>
-            <small class="text-muted"><a href="/edu/student/marks.php" class="text-decoration-none text-muted">Test &amp; Exam Average &rarr;</a></small>
+            <small class="text-muted"><a href="<?= APP_BASE_PATH ?>/student/marks.php" class="text-decoration-none text-muted">Test &amp; Exam Average &rarr;</a></small>
         </div>
     </div>
 
@@ -292,8 +292,8 @@ $studentActiveBooking = $bkStmt->fetch();
             <small class="text-muted">Formula: (Present + Late) / (Conducted - Excused) &bull; Threshold: 75% for Exam Hall Ticket</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="/edu/student/attendance.php" class="btn btn-outline-secondary btn-sm">Full Check-in History</a>
-            <a href="/edu/student/scan-attendance.php" class="btn btn-primary btn-sm"><i class="bi bi-qr-code me-1"></i>Scan Attendance</a>
+            <a href="<?= APP_BASE_PATH ?>/student/attendance.php" class="btn btn-outline-secondary btn-sm">Full Check-in History</a>
+            <a href="<?= APP_BASE_PATH ?>/student/scan-attendance.php" class="btn btn-primary btn-sm"><i class="bi bi-qr-code me-1"></i>Scan Attendance</a>
         </div>
     </div>
 
@@ -328,7 +328,7 @@ $studentActiveBooking = $bkStmt->fetch();
             </h5>
             <small class="text-muted">Timetable sessions scheduled for your section</small>
         </div>
-        <a href="/edu/student/timetable.php" class="btn btn-outline-secondary btn-sm">Full Timetable &rarr;</a>
+        <a href="<?= APP_BASE_PATH ?>/student/timetable.php" class="btn btn-outline-secondary btn-sm">Full Timetable &rarr;</a>
     </div>
 
     <?php if (empty($todayClasses)): ?>
@@ -369,7 +369,7 @@ $studentActiveBooking = $bkStmt->fetch();
                                 </span>
                             </td>
                             <td class="text-end">
-                                <a href="/edu/student/scan-attendance.php" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.75rem;">
+                                <a href="<?= APP_BASE_PATH ?>/student/scan-attendance.php" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.75rem;">
                                     Check In
                                 </a>
                             </td>
@@ -386,7 +386,7 @@ document.addEventListener('DOMContentLoaded', loadStudentAcademicCenter);
 
 async function loadStudentAcademicCenter() {
     try {
-        const res = await EduSync.api('/edu/api/academic/dashboard.php');
+        const res = await EduSync.api('/api/academic/dashboard.php');
         if (!res.success || !res.data) {
             EduSync.toast(res.message || 'Error loading academic data', 'danger');
             return;

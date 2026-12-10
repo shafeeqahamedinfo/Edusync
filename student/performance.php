@@ -20,13 +20,13 @@ $studentId = (int)($user['student_id'] ?? 0);
         <p class="text-muted small mb-0">Transparent weighted academic evaluation combining Class Attendance (15%), CIE Internal Marks (55%), and Coursework (30%).</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="/edu/student/dashboard.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/student/dashboard.php" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-grid-1x2 me-1"></i>Student Dashboard
         </a>
         <button class="btn btn-outline-dark btn-sm" onclick="window.print()">
             <i class="bi bi-printer me-1"></i>Print Academic Dossier
         </button>
-        <a href="/edu/api/academic/export.php?type=individual_student" class="btn btn-primary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/api/academic/export.php?type=individual_student" class="btn btn-primary btn-sm">
             <i class="bi bi-file-earmark-excel me-1"></i>Export CSV
         </a>
     </div>
@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', loadDossierData);
 
 async function loadDossierData() {
     try {
-        const res = await EduSync.api('/edu/api/academic/dashboard.php');
+        const res = await EduSync.api('/api/academic/dashboard.php');
         if (!res.success || !res.data) {
             EduSync.toast(res.message || 'Error loading dossier', 'danger');
             return;

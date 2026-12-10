@@ -100,7 +100,7 @@ $materials = $stmt->fetchAll();
                 <i class="bi bi-funnel me-1"></i>Filter
             </button>
             <?php if ($selectedSub || $selectedUnit || $searchQuery): ?>
-                <a href="/edu/student/materials.php" class="btn btn-outline-secondary" title="Reset Filters">
+                <a href="<?= APP_BASE_PATH ?>/student/materials.php" class="btn btn-outline-secondary" title="Reset Filters">
                     <i class="bi bi-x-lg"></i>
                 </a>
             <?php endif; ?>
@@ -167,7 +167,7 @@ $materials = $stmt->fetchAll();
                             <span><i class="bi bi-calendar3 me-1"></i><?= date('M d, Y', strtotime($m['uploaded_at'])) ?></span>
                         </div>
 
-                        <a href="/edu/<?= htmlspecialchars($m['file_path']) ?>" download class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+                        <a href="/<?= htmlspecialchars($m['file_path']) ?>" download class="btn btn-outline-primary btn-sm w-100 fw-semibold">
                             <i class="bi bi-download me-1"></i>Download Handout
                         </a>
                     </div>

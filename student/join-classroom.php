@@ -239,7 +239,7 @@ if ($preselectSessionId > 0) {
     </div>
 </div>
 
-<script src="/edu/assets/js/classroom-monitor.js?v=<?= time() ?>"></script>
+<script src="<?= APP_BASE_PATH ?>/assets/js/classroom-monitor.js?v=<?= time() ?>"></script>
 <script>
 const JOIN_CSRF_TOKEN = <?= json_encode($csrfToken) ?>;
 let validatedSessionMeta = null;
@@ -351,7 +351,7 @@ async function validateAndShowConfirmation() {
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Validating PIN...';
 
-        const res = await EduSync.api('/edu/api/classroom/validate-pin.php', 'POST', { code: code });
+        const res = await EduSync.api('/api/classroom/validate-pin.php', 'POST', { code: code });
         if (!res.success || !res.data) {
             EduSync.toast(res.message || 'Invalid or unauthorized classroom PIN.', 'danger');
             return;
@@ -393,7 +393,7 @@ async function validateAndShowConfirmation() {
 
         // If already locked (3 violations or >3 entries), open Re-entry Screen directly
         if (res.data.requires_reentry || res.data.participation_status === 'BLOCKED') {
-            window.location.href = `/edu/student/classroom.php?session_id=${res.data.session_id}`;
+            window.location.href = (window.APP_BASE || '') + `/student/classroom.php?session_id=${res.data.session_id}`;
             return;
         }
     } catch (err) {
@@ -428,13 +428,13 @@ async function confirmAndEnterClassroom() {
             try {
                 sessionStorage.setItem(`edusync_lc_confirmed_${res.data.session_id}`, '1');
             } catch (e) {}
-            window.location.href = `/edu/student/classroom.php?session_id=${res.data.session_id}`;
+            window.location.href = (window.APP_BASE || '') + `/student/classroom.php?session_id=${res.data.session_id}`;
             return;
         }
 
         // After 3 strikes or 3 entries -> redirect to classroom Re-entry Approval Screen
         if (validatedSessionMeta.session_id && (res.message || '').includes('Re-entry')) {
-            window.location.href = `/edu/student/classroom.php?session_id=${validatedSessionMeta.session_id}`;
+            window.location.href = (window.APP_BASE || '') + `/student/classroom.php?session_id=${validatedSessionMeta.session_id}`;
             return;
         }
 
@@ -464,7 +464,7 @@ async function fetchClassroomJoin(cap, fullscreenActive) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
     try {
-        const response = await fetch('/edu/api/classroom/join.php', {
+        const response = await fetch('/api/classroom/join.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -494,11 +494,11 @@ function startEntryApprovalPolling(sessionId) {
     stopEntryApprovalPolling();
     entryPollTimer = setInterval(async () => {
         try {
-            const res = await fetch(`/edu/api/classroom/request-status.php?session_id=${sessionId}`).then(r => r.json());
+            const res = await fetch(`/api/classroom/request-status.php?session_id=${sessionId}`).then(r => r.json());
             if (!res.success || !res.data) return;
             if (res.data.requires_reentry) {
                 stopEntryApprovalPolling();
-                window.location.href = `/edu/student/classroom.php?session_id=${sessionId}`;
+                window.location.href = (window.APP_BASE || '') + `/student/classroom.php?session_id=${sessionId}`;
                 return;
             }
             if (res.data.request_status === 'APPROVED' && res.data.can_enter) {
@@ -541,7 +541,7 @@ async function enterApprovedClassroom() {
             try {
                 sessionStorage.setItem(`edusync_lc_confirmed_${res.data.session_id}`, '1');
             } catch (e) {}
-            window.location.href = `/edu/student/classroom.php?session_id=${res.data.session_id}`;
+            window.location.href = (window.APP_BASE || '') + `/student/classroom.php?session_id=${res.data.session_id}`;
         } else {
             EduSync.toast(res.message || 'Staff approval required to enter.', 'danger');
             if (enterBtn) {

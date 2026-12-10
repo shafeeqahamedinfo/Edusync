@@ -123,7 +123,7 @@ class StudentInteractiveClassroom {
     // 1. Synchronization & Event Handling
     async pollEvents() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/events.php?session_id=${this.sessionId}&last_event_id=${this.lastEventId}`);
+            const res = await EduSync.api(`/api/classroom/events.php?session_id=${this.sessionId}&last_event_id=${this.lastEventId}`);
             if (res.success && res.data) {
                 const data = res.data;
                 this.lastEventId = data.last_event_id;
@@ -340,7 +340,7 @@ class StudentInteractiveClassroom {
     async navigateSlide(action) {
         if (this.slideControlEnabled) {
             try {
-                const res = await EduSync.api('/edu/api/classroom/position.php', 'POST', {
+                const res = await EduSync.api('/api/classroom/position.php', 'POST', {
                     session_id: this.sessionId,
                     action: action
                 });
@@ -370,7 +370,7 @@ class StudentInteractiveClassroom {
 
     async syncState() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/state.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/state.php?session_id=${this.sessionId}`);
             if (res.success && res.data) {
                 const s = res.data;
                 const oldSlide = this.currentSlide;
@@ -465,7 +465,7 @@ class StudentInteractiveClassroom {
                 badge.innerHTML = `<i class="bi bi-file-earmark-pdf text-danger me-1"></i>${fName}`;
             }
             if (openTabBtn) {
-                openTabBtn.href = `/edu/${this.filePath}`;
+                openTabBtn.href = `/${this.filePath}`;
                 openTabBtn.style.display = 'inline-block';
             }
 
@@ -525,7 +525,7 @@ class StudentInteractiveClassroom {
         if (loader) loader.style.display = 'flex';
 
         try {
-            const pdfUrl = filePath.startsWith('/') || filePath.startsWith('http') ? filePath : `/edu/${filePath}`;
+            const pdfUrl = filePath.startsWith('/') || filePath.startsWith('http') ? filePath : `/${filePath}`;
             const loadingTask = window.pdfjsLib.getDocument({
                 url: pdfUrl,
                 cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
@@ -692,7 +692,7 @@ class StudentInteractiveClassroom {
         this.ctx.lineCap = 'round';
         this.ctx.stroke();
 
-        EduSync.api('/edu/api/classroom/whiteboard.php', 'POST', {
+        EduSync.api('/api/classroom/whiteboard.php', 'POST', {
             session_id: this.sessionId,
             action: 'stroke',
             stroke: {
@@ -739,7 +739,7 @@ class StudentInteractiveClassroom {
     // 3. Doubts & Questions Feed
     async loadQuestions() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/questions.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/questions.php?session_id=${this.sessionId}`);
             const listEl = document.getElementById('student-questions-list');
             if (res.success && Array.isArray(res.data.questions) && listEl) {
                 if (res.data.questions.length === 0) {
@@ -786,7 +786,7 @@ class StudentInteractiveClassroom {
         }
 
         try {
-            const res = await EduSync.api('/edu/api/classroom/questions.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/questions.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'ask',
                 question_text: text,
@@ -805,7 +805,7 @@ class StudentInteractiveClassroom {
 
     async upvoteQuestion(qId, btnEl) {
         try {
-            const res = await EduSync.api('/edu/api/classroom/questions.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/questions.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'upvote',
                 question_id: qId
@@ -868,7 +868,7 @@ class StudentInteractiveClassroom {
         }
 
         try {
-            const res = await EduSync.api('/edu/api/classroom/polls.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/polls.php', 'POST', {
                 session_id: this.sessionId,
                 action: 'vote',
                 poll_id: this.currentPollId,
@@ -896,7 +896,7 @@ class StudentInteractiveClassroom {
     async toggleRaiseHand() {
         this.isHandRaised = !this.isHandRaised;
         try {
-            const res = await EduSync.api('/edu/api/classroom/raise-hand.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/raise-hand.php', 'POST', {
                 session_id: this.sessionId,
                 raised: this.isHandRaised
             });
@@ -920,7 +920,7 @@ class StudentInteractiveClassroom {
     async sendReaction(emoji) {
         this.showFloatingReaction(emoji);
         try {
-            await EduSync.api('/edu/api/classroom/reaction.php', 'POST', {
+            await EduSync.api('/api/classroom/reaction.php', 'POST', {
                 session_id: this.sessionId,
                 emoji: emoji
             });
@@ -945,7 +945,7 @@ class StudentInteractiveClassroom {
     // 6. Real-Time Chat
     async loadChatMessages() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/chat.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/chat.php?session_id=${this.sessionId}`);
             const feed = document.getElementById('student-chat-feed');
             if (res.success && Array.isArray(res.data.messages) && feed) {
                 feed.innerHTML = res.data.messages.map(m => this.renderChatHtml(m)).join('');
@@ -984,7 +984,7 @@ class StudentInteractiveClassroom {
         if (!text) return;
 
         try {
-            const res = await EduSync.api('/edu/api/classroom/chat.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/chat.php', 'POST', {
                 session_id: this.sessionId,
                 message: text
             });
@@ -1000,7 +1000,7 @@ class StudentInteractiveClassroom {
     // 7. Resources & Whiteboard Gallery
     async loadResources() {
         try {
-            const res = await EduSync.api(`/edu/api/classroom/resources.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/classroom/resources.php?session_id=${this.sessionId}`);
             const listEl = document.getElementById('student-resources-list');
             if (res.success && Array.isArray(res.data.resources) && listEl) {
                 if (res.data.resources.length === 0) {
@@ -1014,7 +1014,7 @@ class StudentInteractiveClassroom {
                             <strong class="small text-dark">${r.title}</strong>
                             <small class="text-muted d-block">${r.created_at}</small>
                         </div>
-                        <a href="/edu/${r.file_path}" target="_blank" class="btn btn-sm btn-outline-primary" download>
+                        <a href="/${r.file_path}" target="_blank" class="btn btn-sm btn-outline-primary" download>
                             <i class="bi bi-download"></i>
                         </a>
                     </div>
@@ -1043,10 +1043,10 @@ class StudentInteractiveClassroom {
                         The instructor has officially concluded today's interactive classroom lecture. Further interactions are disabled.
                     </p>
                     <div class="d-flex justify-content-center gap-3">
-                        <a href="/edu/student/attendance.php" class="btn btn-primary px-4 py-2 fw-semibold text-decoration-none">
+                        <a href="/student/attendance.php" class="btn btn-primary px-4 py-2 fw-semibold text-decoration-none">
                             <i class="bi bi-calendar-check me-1"></i>View Attendance
                         </a>
-                        <a href="/edu/student/dashboard.php" class="btn btn-outline-light px-4 py-2 text-decoration-none">
+                        <a href="/student/dashboard.php" class="btn btn-outline-light px-4 py-2 text-decoration-none">
                             <i class="bi bi-house-door me-1"></i>Return to Dashboard
                         </a>
                     </div>
@@ -1088,10 +1088,10 @@ class StudentInteractiveClassroom {
                         <span class="badge bg-secondary px-3 py-2 font-mono">Reason: ${reason}</span>
                     </div>
                     <div class="d-flex justify-content-center flex-wrap gap-3">
-                        <a href="/edu/student/dashboard.php" class="btn btn-primary px-4 py-2 fw-semibold text-decoration-none">
+                        <a href="/student/dashboard.php" class="btn btn-primary px-4 py-2 fw-semibold text-decoration-none">
                             <i class="bi bi-house-door me-1"></i>Return to Dashboard
                         </a>
-                        <a href="/edu/student/join-classroom.php" class="btn btn-outline-light px-4 py-2 text-decoration-none">
+                        <a href="/student/join-classroom.php" class="btn btn-outline-light px-4 py-2 text-decoration-none">
                             <i class="bi bi-arrow-left me-1"></i>Back to Join Classroom
                         </a>
                     </div>

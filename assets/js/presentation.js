@@ -25,7 +25,7 @@ class FacultyClassroomController {
 
     async syncState() {
         try {
-            const res = await EduSync.api(`/edu/api/presentation/get-state.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/presentation/get-state.php?session_id=${this.sessionId}`);
             if (res.success && res.data) {
                 const data = res.data;
 
@@ -51,7 +51,7 @@ class FacultyClassroomController {
                 if (data.file_path) {
                     const docFrame = document.getElementById('classroom-pdf-viewer') || document.getElementById('classroom-pdf-frame');
                     if (docFrame) {
-                        docFrame.src = `/edu/${data.file_path}#page=${data.current_slide}&zoom=page-fit`;
+                        docFrame.src = `/${data.file_path}#page=${data.current_slide}&zoom=page-fit`;
                     }
                 }
 
@@ -74,7 +74,7 @@ class FacultyClassroomController {
 
     async changeSlide(action, targetSlide = null) {
         try {
-            const res = await EduSync.api('/edu/api/presentation/change-slide.php', 'POST', {
+            const res = await EduSync.api('/api/presentation/change-slide.php', 'POST', {
                 session_id: this.sessionId,
                 action: action,
                 target_slide: targetSlide
@@ -92,7 +92,7 @@ class FacultyClassroomController {
 
     async togglePause() {
         try {
-            const res = await EduSync.api('/edu/api/presentation/toggle-pause.php', 'POST', {
+            const res = await EduSync.api('/api/presentation/toggle-pause.php', 'POST', {
                 session_id: this.sessionId
             });
             if (res.success) {
@@ -110,13 +110,13 @@ class FacultyClassroomController {
         }
 
         try {
-            const res = await EduSync.api('/edu/api/presentation/end-session.php', 'POST', {
+            const res = await EduSync.api('/api/presentation/end-session.php', 'POST', {
                 session_id: this.sessionId
             });
             if (res.success) {
                 EduSync.toast('Classroom session ended successfully.', 'success');
                 setTimeout(() => {
-                    window.location.href = '/edu/faculty/dashboard.php';
+                    window.location.href = '/faculty/dashboard.php';
                 }, 1000);
             }
         } catch (err) {
@@ -127,7 +127,7 @@ class FacultyClassroomController {
     // Questions Management
     async loadQuestions() {
         try {
-            const res = await EduSync.api(`/edu/api/questions/list.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/questions/list.php?session_id=${this.sessionId}`);
             if (res.success && Array.isArray(res.data)) {
                 const listEl = document.getElementById('classroom-questions-list');
                 const badgeEl = document.getElementById('unanswered-questions-badge');
@@ -175,7 +175,7 @@ class FacultyClassroomController {
         }
 
         try {
-            const res = await EduSync.api('/edu/api/questions/answer.php', 'POST', {
+            const res = await EduSync.api('/api/questions/answer.php', 'POST', {
                 question_id: questionId,
                 answer: answerText
             });
@@ -192,7 +192,7 @@ class FacultyClassroomController {
     // Live Polls Management
     async checkActivePoll() {
         try {
-            const res = await EduSync.api(`/edu/api/polls/results.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/polls/results.php?session_id=${this.sessionId}`);
             const container = document.getElementById('active-poll-results-card');
             if (!container) return;
 
@@ -249,7 +249,7 @@ class FacultyClassroomController {
 
     async createPoll(question, options) {
         try {
-            const res = await EduSync.api('/edu/api/polls/create.php', 'POST', {
+            const res = await EduSync.api('/api/polls/create.php', 'POST', {
                 session_id: this.sessionId,
                 question: question,
                 options: options
@@ -266,7 +266,7 @@ class FacultyClassroomController {
 
     async endPoll() {
         try {
-            const res = await EduSync.api('/edu/api/polls/end.php', 'POST', {
+            const res = await EduSync.api('/api/polls/end.php', 'POST', {
                 session_id: this.sessionId
             });
             if (res.success) {

@@ -46,7 +46,7 @@ async function loadQuestions() {
     const sId = document.getElementById('sessionFilter').value;
     const container = document.getElementById('questionsContainer');
     
-    let url = '/edu/api/questions/list.php';
+    let url = '/api/questions/list.php';
     if (sId) url += `?session_id=${sId}`;
     else {
         // Find first session or list all
@@ -107,7 +107,7 @@ async function replyQuestion(id) {
         return;
     }
 
-    const res = await EduSync.api('/edu/api/questions/answer.php', 'POST', {
+    const res = await EduSync.api('/api/questions/answer.php', 'POST', {
         question_id: id,
         answer: answer
     });
@@ -120,7 +120,7 @@ async function replyQuestion(id) {
 
 async function deleteQuestion(id) {
     if (!confirm('Remove this question?')) return;
-    const res = await EduSync.api(`/edu/api/questions/delete.php?question_id=${id}`, 'POST', { question_id: id });
+    const res = await EduSync.api(`/api/questions/delete.php?question_id=${id}`, 'POST', { question_id: id });
     if (res.success) {
         EduSync.toast('Question removed.', 'success');
         loadQuestions();

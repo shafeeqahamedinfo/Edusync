@@ -160,7 +160,7 @@ $recentAttendance = $logStmt->fetchAll();
 
 <!-- Term Attendance Metric Cards Row: Section 4 Requirement -->
 <div class="row g-3 mb-4">
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-lg-4">
         <div class="card card-custom p-3 text-center h-100 border-start border-4 border-<?= $overallPct >= 75 ? 'success' : 'danger' ?> shadow-sm">
             <h6 class="text-muted text-uppercase small fw-bold mb-1">Overall Attendance</h6>
             <div class="display-6 fw-bold mb-1 <?= $overallPct >= 75 ? 'text-success' : 'text-danger' ?> font-mono">
@@ -173,15 +173,15 @@ $recentAttendance = $logStmt->fetchAll();
         </div>
     </div>
 
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-sm-4 col-lg">
         <div class="card card-custom p-3 text-center h-100 border-start border-4 border-primary shadow-sm">
-            <span class="text-muted small fw-bold">Eligible Periods</span>
+            <span class="text-muted small fw-bold">Eligible</span>
             <div class="fs-2 fw-bold text-dark font-mono"><?= $studentStats['eligible_recorded'] ?></div>
             <small class="text-muted">Recorded</small>
         </div>
     </div>
 
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-sm-4 col-lg">
         <div class="card card-custom p-3 text-center h-100 border-start border-4 border-success shadow-sm">
             <span class="text-muted small fw-bold">Present</span>
             <div class="fs-2 fw-bold text-success font-mono"><?= $studentStats['present'] ?></div>
@@ -189,23 +189,23 @@ $recentAttendance = $logStmt->fetchAll();
         </div>
     </div>
 
-    <div class="col-4 col-md-1">
+    <div class="col-4 col-sm-4 col-lg">
         <div class="card card-custom p-3 text-center h-100 border-start border-4 border-warning shadow-sm">
             <span class="text-muted small fw-bold">Late</span>
-            <div class="fs-3 fw-bold text-warning font-mono"><?= $studentStats['late'] ?></div>
-            <small class="text-muted">Counts present</small>
+            <div class="fs-2 fw-bold text-warning font-mono"><?= $studentStats['late'] ?></div>
+            <small class="text-muted text-nowrap">Counts present</small>
         </div>
     </div>
 
-    <div class="col-4 col-md-1">
+    <div class="col-4 col-sm-6 col-lg">
         <div class="card card-custom p-3 text-center h-100 border-start border-4 border-info shadow-sm">
             <span class="text-muted small fw-bold">Excused</span>
-            <div class="fs-3 fw-bold text-info font-mono"><?= $studentStats['excused'] ?></div>
+            <div class="fs-2 fw-bold text-info font-mono"><?= $studentStats['excused'] ?></div>
             <small class="text-muted">Exempt</small>
         </div>
     </div>
 
-    <div class="col-4 col-md-2">
+    <div class="col-4 col-sm-6 col-lg">
         <div class="card card-custom p-3 text-center h-100 border-start border-4 border-danger shadow-sm">
             <span class="text-muted small fw-bold">Absent</span>
             <div class="fs-2 fw-bold text-danger font-mono"><?= $studentStats['absent'] ?></div>
@@ -655,7 +655,7 @@ async function performAttendanceSubmission(payload) {
     payload.accuracy = studentAccuracy || 8.0;
 
     try {
-        const res = await fetch('/edu/api/attendance/mark.php', {
+        const res = await fetch('/api/attendance/mark.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)

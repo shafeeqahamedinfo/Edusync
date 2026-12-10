@@ -76,7 +76,7 @@ async function fetchStudentMarks() {
     const secId  = document.getElementById('selSection').value;
     if (!subjId || !secId) return;
 
-    const res = await EduSync.api(`/edu/api/marks/get.php?subject_id=${subjId}&section_id=${secId}`);
+    const res = await EduSync.api(`/api/marks/get.php?subject_id=${subjId}&section_id=${secId}`);
     const tbody = document.getElementById('studentMarksBody');
     if (res.success && Array.isArray(res.data)) {
         if (!res.data.length) {
@@ -143,7 +143,7 @@ async function saveStudentMark(studId) {
     const model = document.getElementById(`model_${studId}`).value;
     const oth = document.getElementById(`oth_${studId}`).value;
 
-    const res = await EduSync.api('/edu/api/marks/save.php', 'POST', {
+    const res = await EduSync.api('/api/marks/save.php', 'POST', {
         student_id: studId,
         subject_id: subjId,
         internal_test_1: it1,

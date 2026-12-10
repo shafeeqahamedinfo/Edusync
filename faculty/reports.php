@@ -14,10 +14,10 @@ $facultyId = (int)($user['faculty_id'] ?? 0);
         <p class="text-muted mb-0">Monitor student attendance percentages, exam hall ticket eligibility, and period-wise check-in logs for your assigned subjects.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="/edu/faculty/academic-reports.php" class="btn btn-primary btn-sm shadow-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/academic-reports.php" class="btn btn-primary btn-sm shadow-sm">
             <i class="bi bi-file-earmark-bar-graph me-1"></i>Course Academic Reports
         </a>
-        <a href="/edu/faculty/attendance.php" class="btn btn-outline-primary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/attendance.php" class="btn btn-outline-primary btn-sm">
             <i class="bi bi-clock-history me-1"></i>My Period Attendance
         </a>
         <button class="btn btn-outline-dark btn-sm" onclick="window.print()">
@@ -354,7 +354,7 @@ async function applyReportFilters() {
 
     try {
         const q = buildQueryParams();
-        const res = await EduSync.api(`/edu/api/attendance/reports.php?${q}`);
+        const res = await EduSync.api(`/api/attendance/reports.php?${q}`);
         if (!res.success || !res.data) {
             tbody.innerHTML = `<tr><td colspan="12" class="text-center py-5 text-danger">${res.message || 'Error generating report'}</td></tr>`;
             return;
@@ -715,7 +715,7 @@ function formatReportTitle(type) {
 
 function exportReportCSV() {
     const q = buildQueryParams();
-    window.location.href = `/edu/api/attendance/export-csv.php?${q}`;
+    window.location.href = (window.APP_BASE || '') + `/api/attendance/export-csv.php?${q}`;
 }
 
 function escapeHtml(str) {

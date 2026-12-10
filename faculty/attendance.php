@@ -882,7 +882,7 @@ async function submitStartPeriod(e) {
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Starting...';
 
     try {
-        const res = await fetch('/edu/api/attendance/start-period.php', {
+        const res = await fetch('/api/attendance/start-period.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -947,7 +947,7 @@ document.getElementById('liveConsoleModal').addEventListener('hidden.bs.modal', 
 async function pollLiveStatus() {
     if (!currentActiveSessionId) return;
     try {
-        const res = await fetch(`/edu/api/attendance/status.php?session_id=${currentActiveSessionId}`);
+        const res = await fetch(`/api/attendance/status.php?session_id=${currentActiveSessionId}`);
         const data = await res.json();
         if (data.success && data.data) {
             renderLiveConsoleData(data.data);
@@ -1042,7 +1042,7 @@ function startCountdown(elementId, seconds) {
 async function refreshLiveToken() {
     if (!currentActiveSessionId) return;
     try {
-        const res = await fetch('/edu/api/attendance/refresh-token.php', {
+        const res = await fetch('/api/attendance/refresh-token.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ session_id: currentActiveSessionId })
@@ -1059,7 +1059,7 @@ async function refreshLiveToken() {
 async function rotateLivePIN() {
     if (!currentActiveSessionId) return;
     try {
-        const res = await fetch('/edu/api/attendance/rotate-pin.php', {
+        const res = await fetch('/api/attendance/rotate-pin.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ session_id: currentActiveSessionId })
@@ -1093,7 +1093,7 @@ async function closeActiveLiveSession() {
 
 async function closeSessionDirect(sessionId) {
     try {
-        const res = await fetch('/edu/api/attendance/close-period.php', {
+        const res = await fetch('/api/attendance/close-period.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ session_id: sessionId })
@@ -1132,7 +1132,7 @@ async function openRosterModal(sessionId, isFinalized) {
     tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm me-2 text-primary"></div>Loading class roster...</td></tr>';
 
     try {
-        const res = await fetch(`/edu/api/attendance/roster.php?session_id=${sessionId}`);
+        const res = await fetch(`/api/attendance/roster.php?session_id=${sessionId}`);
         const data = await res.json();
         if (!data.success) {
             tbody.innerHTML = `<tr><td colspan="4" class="text-danger text-center py-3">${escapeHtml(data.message)}</td></tr>`;
@@ -1215,7 +1215,7 @@ async function saveRosterChanges(finalize = false) {
     });
 
     try {
-        const res = await fetch('/edu/api/attendance/manual-mark.php', {
+        const res = await fetch('/api/attendance/manual-mark.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -1249,7 +1249,7 @@ async function loadHistoricalLogs() {
     const sub = document.getElementById('hist_subject').value;
     const sec = document.getElementById('hist_section').value;
 
-    let url = `/edu/api/attendance/sessions.php?action=records&date=${d}`;
+    let url = `/api/attendance/sessions.php?action=records&date=${d}`;
     if (sub) url += `&subject_id=${sub}`;
     if (sec) url += `&section_id=${sec}`;
 
@@ -1288,7 +1288,7 @@ document.getElementById('tab-history-btn').addEventListener('shown.bs.tab', () =
 });
 
 function exportCurrentCSV() {
-    window.location.href = `/edu/api/reports/export-csv.php?type=attendance&date=${document.getElementById('dayPicker').value}`;
+    window.location.href = `/api/reports/export-csv.php?type=attendance&date=${document.getElementById('dayPicker').value}`;
 }
 
 function exportPDF() {

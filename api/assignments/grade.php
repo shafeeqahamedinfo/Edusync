@@ -33,7 +33,7 @@ try {
     $sStmt->execute([$submissionId]);
     $info = $sStmt->fetch();
     if ($info) {
-        NotificationService::send((int)$info['user_id'], "Assignment Graded: {$info['title']}", "You received $marksObtained marks. Feedback: $feedback", 'assignments', 'normal', '/edu/student/assignments.php');
+        NotificationService::send((int)$info['user_id'], "Assignment Graded: {$info['title']}", "You received $marksObtained marks. Feedback: $feedback", 'assignments', 'normal', '/student/assignments.php');
     }
 
     jsonResponse(true, 'Submission graded and student notified.');

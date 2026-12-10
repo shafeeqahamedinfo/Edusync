@@ -14,11 +14,11 @@ if ($currentUser && ($currentUser['role_name'] ?? '') === 'Student' && !empty($c
     $res = StudentEarlyExitService::attemptNormalLogout((int)$currentUser['student_id'], $sessRowId);
     if (empty($res['allowed'])) {
         // Keep student logged in and redirect to dashboard with early exit restriction popup
-        header("Location: /edu/student/dashboard.php?early_exit_restricted=1");
+        header("Location: " . APP_BASE_PATH . "/student/dashboard.php?early_exit_restricted=1");
         exit;
     }
 }
 
 logoutUser();
-header("Location: /edu/login.php?logged_out=1");
+header("Location: " . APP_BASE_PATH . "/login.php?logged_out=1");
 exit;

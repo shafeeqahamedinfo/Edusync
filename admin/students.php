@@ -158,7 +158,7 @@ async function loadStudents() {
     const deptId = document.getElementById('filterDept').value;
     const secId  = document.getElementById('filterSection').value;
 
-    let url = `/edu/api/students/list.php?search=${encodeURIComponent(search)}&department_id=${deptId}&section_id=${secId}`;
+    let url = `/api/students/list.php?search=${encodeURIComponent(search)}&department_id=${deptId}&section_id=${secId}`;
     try {
         const res = await EduSync.api(url);
         if (res.success && Array.isArray(res.data)) {
@@ -224,7 +224,7 @@ async function saveStudent(e) {
     e.preventDefault();
     const form = document.getElementById('studentForm');
     const formData = new FormData(form);
-    const res = await EduSync.api('/edu/api/students/save.php', 'POST', formData);
+    const res = await EduSync.api('/api/students/save.php', 'POST', formData);
     if (res.success) {
         EduSync.toast(res.message, 'success');
         bootstrap.Modal.getInstance(document.getElementById('studentModal')).hide();
@@ -236,7 +236,7 @@ async function saveStudent(e) {
 
 async function deleteStudent(id) {
     if (!confirm('Are you sure you want to delete this student record?')) return;
-    const res = await EduSync.api(`/edu/api/students/index.php?id=${id}`, 'DELETE');
+    const res = await EduSync.api(`/api/students/index.php?id=${id}`, 'DELETE');
     if (res.success) {
         EduSync.toast('Student removed.', 'success');
         loadStudents();

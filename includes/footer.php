@@ -6,10 +6,10 @@ $fUser = getCurrentUser();
 $fRole = $fUser['role_name'] ?? '';
 $fRolePath = strtolower($fRole);
 $fCurrent = basename($_SERVER['PHP_SELF']);
-$fHomeHref = "/edu/{$fRolePath}/dashboard.php";
+$fHomeHref = APP_BASE_PATH . "/{$fRolePath}/dashboard.php";
 $fProfileHref = ($fRole === 'Student')
-    ? '/edu/student/profile.php'
-    : (($fRole === 'Admin') ? '/edu/admin/settings.php' : '/edu/faculty/dashboard.php');
+    ? APP_BASE_PATH . '/student/profile.php'
+    : (($fRole === 'Admin') ? APP_BASE_PATH . '/admin/settings.php' : APP_BASE_PATH . '/faculty/profile.php');
 ?>
 <?php if (isLoggedIn()): ?>
         </main>
@@ -140,60 +140,60 @@ a.btn { text-decoration: none !important; }
                 </div>
                 <div class="row g-2" id="mobileAppsGrid">
                     <?php if ($fRole === 'Student'): ?>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/dashboard.php" class="mobile-app-tile"><i class="bi bi-grid-1x2-fill text-primary"></i><span>Dashboard</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/profile.php" class="mobile-app-tile"><i class="bi bi-person-badge-fill text-secondary"></i><span>My Profile</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/mentor.php" class="mobile-app-tile"><i class="bi bi-person-heart text-danger"></i><span>Mentor &amp; Mentee</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/timetable.php" class="mobile-app-tile"><i class="bi bi-calendar3 text-primary"></i><span>Timetable</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/scan-attendance.php" class="mobile-app-tile"><i class="bi bi-qr-code-scan text-primary"></i><span>Scan QR (GPS)</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/attendance.php" class="mobile-app-tile"><i class="bi bi-check2-circle text-success"></i><span>My Attendance</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/join-classroom.php" class="mobile-app-tile"><i class="bi bi-box-arrow-in-right text-info"></i><span>Join Class</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/classroom.php" class="mobile-app-tile"><i class="bi bi-easel-fill text-primary"></i><span>Live Slides</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/feedback.php" class="mobile-app-tile"><i class="bi bi-star-fill text-warning"></i><span>Feedback</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/assignments.php" class="mobile-app-tile"><i class="bi bi-journal-check text-info"></i><span>Assignments</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/materials.php" class="mobile-app-tile"><i class="bi bi-journal-arrow-down text-warning"></i><span>Study Materials</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/marks.php" class="mobile-app-tile"><i class="bi bi-award-fill text-success"></i><span>Internal Marks</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/student/performance.php" class="mobile-app-tile"><i class="bi bi-speedometer2 text-primary"></i><span>Analytics</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/dashboard.php" class="mobile-app-tile"><i class="bi bi-grid-1x2-fill text-primary"></i><span>Dashboard</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/profile.php" class="mobile-app-tile"><i class="bi bi-person-badge-fill text-secondary"></i><span>My Profile</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/mentor.php" class="mobile-app-tile"><i class="bi bi-person-heart text-danger"></i><span>Mentor &amp; Mentee</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/timetable.php" class="mobile-app-tile"><i class="bi bi-calendar3 text-primary"></i><span>Timetable</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/scan-attendance.php" class="mobile-app-tile"><i class="bi bi-qr-code-scan text-primary"></i><span>Scan QR (GPS)</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/attendance.php" class="mobile-app-tile"><i class="bi bi-check2-circle text-success"></i><span>My Attendance</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/join-classroom.php" class="mobile-app-tile"><i class="bi bi-box-arrow-in-right text-info"></i><span>Join Class</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/classroom.php" class="mobile-app-tile"><i class="bi bi-easel-fill text-primary"></i><span>Live Slides</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/feedback.php" class="mobile-app-tile"><i class="bi bi-star-fill text-warning"></i><span>Feedback</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/assignments.php" class="mobile-app-tile"><i class="bi bi-journal-check text-info"></i><span>Assignments</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/materials.php" class="mobile-app-tile"><i class="bi bi-journal-arrow-down text-warning"></i><span>Study Materials</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/marks.php" class="mobile-app-tile"><i class="bi bi-award-fill text-success"></i><span>Internal Marks</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/student/performance.php" class="mobile-app-tile"><i class="bi bi-speedometer2 text-primary"></i><span>Analytics</span></a></div>
                     <?php elseif ($fRole === 'Faculty'): ?>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/dashboard.php" class="mobile-app-tile"><i class="bi bi-grid-1x2-fill text-primary"></i><span>Dashboard</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/timetable.php" class="mobile-app-tile"><i class="bi bi-calendar-week-fill text-success"></i><span>Timetable</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/mentor.php" class="mobile-app-tile"><i class="bi bi-person-heart text-danger"></i><span>Mentor &amp; Mentee</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/bookings.php" class="mobile-app-tile"><i class="bi bi-building-check text-info"></i><span>Room Booking</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/dashboard.php" class="mobile-app-tile"><i class="bi bi-grid-1x2-fill text-primary"></i><span>Dashboard</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/timetable.php" class="mobile-app-tile"><i class="bi bi-calendar-week-fill text-success"></i><span>Timetable</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/mentor.php" class="mobile-app-tile"><i class="bi bi-person-heart text-danger"></i><span>Mentor &amp; Mentee</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/bookings.php" class="mobile-app-tile"><i class="bi bi-building-check text-info"></i><span>Room Booking</span></a></div>
                         <?php
                         require_once __DIR__ . '/../services/ClassroomBookingAuthorityService.php';
                         if (ClassroomBookingAuthorityService::isDesignatedApprover((int)($fUser['faculty_id'] ?? 0))):
                         ?>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/booking-approvals.php" class="mobile-app-tile"><i class="bi bi-shield-check text-warning"></i><span>Approvals</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/booking-approvals.php" class="mobile-app-tile"><i class="bi bi-shield-check text-warning"></i><span>Approvals</span></a></div>
                         <?php endif; ?>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/attendance.php" class="mobile-app-tile"><i class="bi bi-calendar2-check-fill text-primary"></i><span>Period Att.</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/start-attendance.php" class="mobile-app-tile"><i class="bi bi-qr-code text-success"></i><span>Live QR/PIN</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/presentation.php" class="mobile-app-tile"><i class="bi bi-file-slides-fill text-primary"></i><span>Presentations</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/start-classroom.php" class="mobile-app-tile"><i class="bi bi-broadcast-pin text-danger"></i><span>Live Class</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/questions.php" class="mobile-app-tile"><i class="bi bi-question-circle-fill text-info"></i><span>Live Questions</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/polls.php" class="mobile-app-tile"><i class="bi bi-pie-chart-fill text-warning"></i><span>Live Polls</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/assignments.php" class="mobile-app-tile"><i class="bi bi-file-earmark-text-fill text-primary"></i><span>Assignments</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/materials.php" class="mobile-app-tile"><i class="bi bi-cloud-arrow-up-fill text-warning"></i><span>Materials</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/marks.php" class="mobile-app-tile"><i class="bi bi-pencil-square text-info"></i><span>Enter Marks</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/academic-reports.php" class="mobile-app-tile"><i class="bi bi-file-earmark-bar-graph-fill text-success"></i><span>Course Reports</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/faculty/reports.php" class="mobile-app-tile"><i class="bi bi-clock-history text-secondary"></i><span>Registers</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/attendance.php" class="mobile-app-tile"><i class="bi bi-calendar2-check-fill text-primary"></i><span>Period Att.</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/start-attendance.php" class="mobile-app-tile"><i class="bi bi-qr-code text-success"></i><span>Live QR/PIN</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/presentation.php" class="mobile-app-tile"><i class="bi bi-file-slides-fill text-primary"></i><span>Presentations</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/start-classroom.php" class="mobile-app-tile"><i class="bi bi-broadcast-pin text-danger"></i><span>Live Class</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/questions.php" class="mobile-app-tile"><i class="bi bi-question-circle-fill text-info"></i><span>Live Questions</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/polls.php" class="mobile-app-tile"><i class="bi bi-pie-chart-fill text-warning"></i><span>Live Polls</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/assignments.php" class="mobile-app-tile"><i class="bi bi-file-earmark-text-fill text-primary"></i><span>Assignments</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/materials.php" class="mobile-app-tile"><i class="bi bi-cloud-arrow-up-fill text-warning"></i><span>Materials</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/marks.php" class="mobile-app-tile"><i class="bi bi-pencil-square text-info"></i><span>Enter Marks</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/academic-reports.php" class="mobile-app-tile"><i class="bi bi-file-earmark-bar-graph-fill text-success"></i><span>Course Reports</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/faculty/reports.php" class="mobile-app-tile"><i class="bi bi-clock-history text-secondary"></i><span>Registers</span></a></div>
                     <?php elseif ($fRole === 'Admin'): ?>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/dashboard.php" class="mobile-app-tile"><i class="bi bi-grid-1x2-fill text-primary"></i><span>Dashboard</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/departments.php" class="mobile-app-tile"><i class="bi bi-diagram-3-fill text-info"></i><span>Departments</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/sections.php" class="mobile-app-tile"><i class="bi bi-collection-fill text-primary"></i><span>Sections</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/subjects.php" class="mobile-app-tile"><i class="bi bi-journal-bookmark-fill text-success"></i><span>Subjects</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/classrooms.php" class="mobile-app-tile"><i class="bi bi-geo-alt-fill text-danger"></i><span>Classrooms</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/bookings.php" class="mobile-app-tile"><i class="bi bi-building-gear text-warning"></i><span>Room Bookings</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/timetable.php" class="mobile-app-tile"><i class="bi bi-calendar-week-fill text-primary"></i><span>Timetables</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/faculty.php" class="mobile-app-tile"><i class="bi bi-person-video3 text-info"></i><span>Faculty</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/students.php" class="mobile-app-tile"><i class="bi bi-people-fill text-primary"></i><span>Students</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/mentors.php" class="mobile-app-tile"><i class="bi bi-person-heart text-danger"></i><span>Mentors</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/attendance.php" class="mobile-app-tile"><i class="bi bi-qr-code-scan text-success"></i><span>Attendance</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/presentations.php" class="mobile-app-tile"><i class="bi bi-easel2-fill text-info"></i><span>Presentations</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/assignments.php" class="mobile-app-tile"><i class="bi bi-file-earmark-check-fill text-primary"></i><span>Assignments</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/materials.php" class="mobile-app-tile"><i class="bi bi-folder-fill text-warning"></i><span>Materials</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/marks.php" class="mobile-app-tile"><i class="bi bi-award-fill text-success"></i><span>Internal Marks</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/academic-reports.php" class="mobile-app-tile"><i class="bi bi-file-earmark-bar-graph-fill text-primary"></i><span>Acad. Reports</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/reports.php" class="mobile-app-tile"><i class="bi bi-clock-history text-secondary"></i><span>Registers</span></a></div>
-                        <div class="col-4 app-tile-col"><a href="/edu/admin/settings.php" class="mobile-app-tile"><i class="bi bi-gear-fill text-secondary"></i><span>Settings</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/dashboard.php" class="mobile-app-tile"><i class="bi bi-grid-1x2-fill text-primary"></i><span>Dashboard</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/departments.php" class="mobile-app-tile"><i class="bi bi-diagram-3-fill text-info"></i><span>Departments</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/sections.php" class="mobile-app-tile"><i class="bi bi-collection-fill text-primary"></i><span>Sections</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/subjects.php" class="mobile-app-tile"><i class="bi bi-journal-bookmark-fill text-success"></i><span>Subjects</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/classrooms.php" class="mobile-app-tile"><i class="bi bi-geo-alt-fill text-danger"></i><span>Classrooms</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/bookings.php" class="mobile-app-tile"><i class="bi bi-building-gear text-warning"></i><span>Room Bookings</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/timetable.php" class="mobile-app-tile"><i class="bi bi-calendar-week-fill text-primary"></i><span>Timetables</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/faculty.php" class="mobile-app-tile"><i class="bi bi-person-video3 text-info"></i><span>Faculty</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/students.php" class="mobile-app-tile"><i class="bi bi-people-fill text-primary"></i><span>Students</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/mentors.php" class="mobile-app-tile"><i class="bi bi-person-heart text-danger"></i><span>Mentors</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/attendance.php" class="mobile-app-tile"><i class="bi bi-qr-code-scan text-success"></i><span>Attendance</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/presentations.php" class="mobile-app-tile"><i class="bi bi-easel2-fill text-info"></i><span>Presentations</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/assignments.php" class="mobile-app-tile"><i class="bi bi-file-earmark-check-fill text-primary"></i><span>Assignments</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/materials.php" class="mobile-app-tile"><i class="bi bi-folder-fill text-warning"></i><span>Materials</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/marks.php" class="mobile-app-tile"><i class="bi bi-award-fill text-success"></i><span>Internal Marks</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/academic-reports.php" class="mobile-app-tile"><i class="bi bi-file-earmark-bar-graph-fill text-primary"></i><span>Acad. Reports</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/reports.php" class="mobile-app-tile"><i class="bi bi-clock-history text-secondary"></i><span>Registers</span></a></div>
+                        <div class="col-4 app-tile-col"><a href="<?= APP_BASE_PATH ?>/admin/settings.php" class="mobile-app-tile"><i class="bi bi-gear-fill text-secondary"></i><span>Settings</span></a></div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -223,7 +223,7 @@ a.btn { text-decoration: none !important; }
                         <span><i class="bi bi-person-circle text-info me-2"></i>My Profile &amp; Account</span>
                         <i class="bi bi-chevron-right text-muted"></i>
                     </a>
-                    <a href="/edu/logout.php" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3 text-danger fw-semibold">
+                    <a href="<?= APP_BASE_PATH ?>/logout.php" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3 text-danger fw-semibold">
                         <span><i class="bi bi-box-arrow-right me-2"></i>Sign Out</span>
                         <i class="bi bi-chevron-right"></i>
                     </a>
@@ -340,7 +340,7 @@ function updateEarlyExitTimersUI() {
 
 async function refreshEarlyExitState() {
     try {
-        const res = await fetch('/edu/api/auth/early-exit.php?action=status').then(r => r.json());
+        const res = await fetch('/api/auth/early-exit.php?action=status').then(r => r.json());
         if (!res.success || !res.data) return;
         const d = res.data;
         window._earlyExitState = d;
@@ -391,7 +391,7 @@ function openEarlyExitModal(mode = 'request') {
 
 async function submitEarlyExitRequest() {
     const msg = document.getElementById('eeRequestMessage')?.value || '';
-    const res = await fetch('/edu/api/auth/early-exit.php', {
+    const res = await fetch('/api/auth/early-exit.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'request_pin', message: msg })
@@ -407,7 +407,7 @@ async function submitEarlyExitRequest() {
 
 async function verifyEarlyExitPin() {
     const pin = (document.getElementById('eePinInput')?.value || '').trim();
-    const res = await fetch('/edu/api/auth/early-exit.php', {
+    const res = await fetch('/api/auth/early-exit.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'verify_pin_logout', pin: pin })
@@ -415,7 +415,7 @@ async function verifyEarlyExitPin() {
     const box = document.getElementById('eeAlertBox');
     if (res.success && res.data && res.data.authorized) {
         box.innerHTML = `<div class="alert alert-success py-2 px-3 small mb-0">PIN verified! Logging out...</div>`;
-        setTimeout(() => { location.href = res.data.redirect_url || '/edu/login.php?logged_out=1'; }, 600);
+        setTimeout(() => { location.href = res.data.redirect_url || (window.APP_BASE_PATH + '/login.php?logged_out=1'); }, 600);
     } else {
         box.innerHTML = `<div class="alert alert-danger py-2 px-3 small mb-0">${res.message || 'Invalid PIN.'}</div>`;
     }
@@ -432,7 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(() => { if (!document.hidden) refreshEarlyExitState(); }, 15000);
 
     // Intercept Logout links before 15 minutes
-    document.querySelectorAll('a[href*="/edu/logout.php"]').forEach(a => {
+    document.querySelectorAll('a[href*="/logout.php"]').forEach(a => {
         a.addEventListener('click', (e) => {
             if (window._earlyExitState && window._earlyExitState.is_restricted && window._earlyExitRemaining > 0) {
                 e.preventDefault();
@@ -449,7 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <?php endif; ?>
 
 <!-- EduSync Global App JS -->
-<script src="/edu/assets/js/app.js?v=20261206c"></script>
+<script src="<?= APP_BASE_PATH ?>/assets/js/app.js?v=<?= filemtime(__DIR__ . '/../assets/js/app.js') ?>"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var sheetBtn = document.getElementById('mobileSheetDrawerBtn');

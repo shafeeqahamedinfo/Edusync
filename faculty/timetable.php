@@ -252,13 +252,13 @@ $totalTeachingPeriods = count($facultyClasses);
                         Timing: <strong><?= substr($currentClass['start_time'], 0, 5) ?> - <?= substr($currentClass['end_time'], 0, 5) ?></strong>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <a href="/edu/faculty/start-classroom.php?timetable_id=<?= $currentClass['id'] ?>" class="btn btn-dark btn-sm px-3 shadow-sm fw-semibold">
+                        <a href="/faculty/start-classroom.php?timetable_id=<?= $currentClass['id'] ?>" class="btn btn-dark btn-sm px-3 shadow-sm fw-semibold">
                             <i class="bi bi-terminal me-1"></i>Command Console
                         </a>
-                        <a href="/edu/faculty/attendance.php?timetable_id=<?= $currentClass['id'] ?>" class="btn btn-primary btn-sm px-3 shadow-sm fw-semibold">
+                        <a href="/faculty/attendance.php?timetable_id=<?= $currentClass['id'] ?>" class="btn btn-primary btn-sm px-3 shadow-sm fw-semibold">
                             <i class="bi bi-qr-code me-1"></i>Take Attendance
                         </a>
-                        <a href="/edu/faculty/presentation.php?timetable_id=<?= $currentClass['id'] ?>" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
+                        <a href="/faculty/presentation.php?timetable_id=<?= $currentClass['id'] ?>" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
                             <i class="bi bi-display me-1"></i>Launch Presentation
                         </a>
                     </div>
@@ -391,7 +391,7 @@ $totalTeachingPeriods = count($facultyClasses);
                                                     </div>
                                                 </div>
                                                 <div class="mt-2 pt-1 border-top d-flex justify-content-end gap-1">
-                                                    <a href="/edu/faculty/attendance.php?timetable_id=<?= $s['id'] ?>" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.7rem;" title="Start Attendance">
+                                                    <a href="/faculty/attendance.php?timetable_id=<?= $s['id'] ?>" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.7rem;" title="Start Attendance">
                                                         <i class="bi bi-qr-code me-1"></i>Attendance
                                                     </a>
                                                 </div>
@@ -451,10 +451,10 @@ $totalTeachingPeriods = count($facultyClasses);
                                     <i class="bi bi-clock me-1 text-secondary"></i>Timing: <strong><?= substr($c['start_time'], 0, 5) ?> - <?= substr($c['end_time'], 0, 5) ?></strong>
                                 </div>
                                 <div class="mt-auto pt-2 border-top d-flex gap-2">
-                                    <a href="/edu/faculty/attendance.php?timetable_id=<?= $c['id'] ?>" class="btn btn-primary btn-sm flex-fill fw-semibold">
+                                    <a href="/faculty/attendance.php?timetable_id=<?= $c['id'] ?>" class="btn btn-primary btn-sm flex-fill fw-semibold">
                                         <i class="bi bi-qr-code me-1"></i>Attendance
                                     </a>
-                                    <a href="/edu/faculty/presentation.php?timetable_id=<?= $c['id'] ?>" class="btn btn-outline-primary btn-sm flex-fill fw-semibold">
+                                    <a href="/faculty/presentation.php?timetable_id=<?= $c['id'] ?>" class="btn btn-outline-primary btn-sm flex-fill fw-semibold">
                                         <i class="bi bi-display me-1"></i>Slides
                                     </a>
                                 </div>

@@ -433,7 +433,7 @@ class LiveClassroomAttendanceService
                         "{$student['name']} ({$student['register_number']}) failed classroom GPS verification {$failCount} times ({$distance}m vs {$lcs['allowed_radius']}m allowed).",
                         'classroom',
                         'high',
-                        "/edu/faculty/start-classroom.php?session_id={$sessionId}"
+                        "/faculty/start-classroom.php?session_id={$sessionId}"
                     );
                 }
             } catch (Throwable $e) {}

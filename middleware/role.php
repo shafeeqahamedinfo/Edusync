@@ -20,7 +20,7 @@ function requireRole(string $expectedRole): array {
         } else {
             // Redirect to appropriate dashboard based on their real role
             $rolePath = strtolower($user['role_name']);
-            $redirectUrl = "/edu/{$rolePath}/dashboard.php?error=unauthorized_access";
+            $redirectUrl = "/{$rolePath}/dashboard.php?error=unauthorized_access";
             if (headers_sent()) {
                 echo "<script>window.location.replace('{$redirectUrl}');</script>";
                 exit;
@@ -53,7 +53,7 @@ function requireAnyRole(array $allowedRoles): array {
             jsonResponse(false, 'Forbidden. Insufficient permissions.', [], 403);
         } else {
             $rolePath = strtolower($user['role_name']);
-            $redirectUrl = "/edu/{$rolePath}/dashboard.php?error=unauthorized_access";
+            $redirectUrl = "/{$rolePath}/dashboard.php?error=unauthorized_access";
             if (headers_sent()) {
                 echo "<script>window.location.replace('{$redirectUrl}');</script>";
                 exit;
@@ -95,7 +95,7 @@ function requireTimetableManagePermission(): array {
             jsonResponse(false, 'Forbidden. Timetable management requires Admin or authorized staff privileges.', [], 403);
         } else {
             $rolePath = strtolower($user['role_name']);
-            header("Location: /edu/{$rolePath}/timetable.php?error=unauthorized_management");
+            header("Location: /{$rolePath}/timetable.php?error=unauthorized_management");
             exit;
         }
     }

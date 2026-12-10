@@ -32,13 +32,13 @@ $settings    = AcademicIntelligenceService::getAcademicSettings();
         <p class="text-muted mb-0 small">Institution-wide performance telemetry, predictive early warning alerts, and continuous evaluation monitoring.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="/edu/admin/academic-reports.php" class="btn btn-primary btn-sm shadow-sm">
+        <a href="<?= APP_BASE_PATH ?>/admin/academic-reports.php" class="btn btn-primary btn-sm shadow-sm">
             <i class="bi bi-file-earmark-bar-graph me-1"></i>Academic Reports
         </a>
-        <a href="/edu/admin/mentors.php" class="btn btn-outline-primary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/admin/mentors.php" class="btn btn-outline-primary btn-sm">
             <i class="bi bi-person-heart me-1"></i>Mentor Management
         </a>
-        <a href="/edu/admin/bookings.php" class="btn btn-outline-info btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/admin/bookings.php" class="btn btn-outline-info btn-sm">
             <i class="bi bi-building-gear me-1"></i>Classroom Bookings
         </a>
         <button class="btn btn-outline-secondary btn-sm" onclick="openRulesConfigModal()">
@@ -62,7 +62,7 @@ $settings    = AcademicIntelligenceService::getAcademicSettings();
                 <div class="small text-muted">Designate one approval staff member, manage maintenance blocks, and monitor all classroom bookings.</div>
             </div>
         </div>
-        <a href="/edu/admin/bookings.php" class="btn btn-info text-white btn-sm px-3">Open Booking Authority &rarr;</a>
+        <a href="<?= APP_BASE_PATH ?>/admin/bookings.php" class="btn btn-info text-white btn-sm px-3">Open Booking Authority &rarr;</a>
     </div>
 </div>
 
@@ -78,7 +78,7 @@ $settings    = AcademicIntelligenceService::getAcademicSettings();
                 <div class="small text-muted">Assign or reassign mentors (5–20 capacity), run balanced automatic assignment, and monitor department mentoring activity.</div>
             </div>
         </div>
-        <a href="/edu/admin/mentors.php" class="btn btn-primary btn-sm px-3">Open Mentor Management &rarr;</a>
+        <a href="<?= APP_BASE_PATH ?>/admin/mentors.php" class="btn btn-primary btn-sm px-3">Open Mentor Management &rarr;</a>
     </div>
 </div>
 
@@ -318,7 +318,7 @@ $settings    = AcademicIntelligenceService::getAcademicSettings();
                     </h5>
                     <small class="text-muted">Submission compliance and pending faculty evaluation metrics</small>
                 </div>
-                <a href="/edu/admin/assignments.php" class="btn btn-outline-primary btn-sm">Assignments Hub</a>
+                <a href="<?= APP_BASE_PATH ?>/admin/assignments.php" class="btn btn-outline-primary btn-sm">Assignments Hub</a>
             </div>
 
             <div class="row g-3 text-center my-auto">
@@ -367,7 +367,7 @@ $settings    = AcademicIntelligenceService::getAcademicSettings();
                     </h5>
                     <small class="text-muted">Continuous Internal Evaluation (CIE) distribution across courses</small>
                 </div>
-                <a href="/edu/admin/marks.php" class="btn btn-outline-primary btn-sm">Internal Marks</a>
+                <a href="<?= APP_BASE_PATH ?>/admin/marks.php" class="btn btn-outline-primary btn-sm">Internal Marks</a>
             </div>
 
             <div class="row g-3 text-center my-auto">
@@ -493,7 +493,7 @@ $settings    = AcademicIntelligenceService::getAcademicSettings();
             <button class="btn btn-sm btn-outline-danger" onclick="triggerReEvaluate()">
                 <i class="bi bi-radar me-1"></i>Re-Scan Early Warning Rules
             </button>
-            <a href="/edu/admin/academic-reports.php?type=followup_required" class="btn btn-sm btn-outline-secondary">
+            <a href="<?= APP_BASE_PATH ?>/admin/academic-reports.php?type=followup_required" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-box-arrow-up-right me-1"></i>All Alerts Dossier
             </a>
         </div>
@@ -675,7 +675,7 @@ async function loadAcademicDashboard() {
             date_to: document.getElementById('filterDateTo').value
         });
 
-        const res = await EduSync.api(`/edu/api/academic/dashboard.php?${queryParams.toString()}`);
+        const res = await EduSync.api(`/api/academic/dashboard.php?${queryParams.toString()}`);
         if (!res.success || !res.data) {
             EduSync.toast(res.message || 'Error loading academic analytics', 'danger');
             return;
@@ -998,7 +998,7 @@ async function submitFollowup() {
         return;
     }
 
-    const res = await EduSync.api('/edu/api/academic/alerts.php', 'POST', {
+    const res = await EduSync.api('/api/academic/alerts.php', 'POST', {
         action: 'record_followup',
         alert_id: alertId,
         student_id: studentId,
@@ -1020,7 +1020,7 @@ async function submitFollowup() {
 // Trigger Re-Evaluate Early Warning Rules
 async function triggerReEvaluate() {
     EduSync.toast('Scanning academic records across early warning rules...', 'info');
-    const res = await EduSync.api('/edu/api/academic/alerts.php', 'POST', { action: 're_evaluate' });
+    const res = await EduSync.api('/api/academic/alerts.php', 'POST', { action: 're_evaluate' });
     if (res.success) {
         EduSync.toast(`Rules evaluation completed. ${res.data.total_alerts} active alert conditions detected.`, 'success');
         loadAcademicDashboard();
@@ -1035,7 +1035,7 @@ async function openRulesConfigModal() {
     const tbody = document.getElementById('rulesTableBody');
     tbody.innerHTML = `<tr><td colspan="7" class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>`;
 
-    const res = await EduSync.api('/edu/api/academic/rules.php');
+    const res = await EduSync.api('/api/academic/rules.php');
     if (res.success && Array.isArray(res.data)) {
         tbody.innerHTML = res.data.map(r => `
             <tr>
@@ -1077,7 +1077,7 @@ async function saveRuleConfig(ruleId) {
     const sev = document.getElementById(`rule_sev_${ruleId}`).value;
     const act = document.getElementById(`rule_act_${ruleId}`).checked ? 1 : 0;
 
-    const res = await EduSync.api('/edu/api/academic/rules.php', 'POST', {
+    const res = await EduSync.api('/api/academic/rules.php', 'POST', {
         rule_id: ruleId,
         threshold_value: val,
         severity: sev,

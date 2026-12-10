@@ -60,7 +60,7 @@ $avgScore = ($totalPossible > 0) ? round(($totalScored / $totalPossible) * 100, 
             <button class="btn btn-outline-secondary btn-sm" onclick="window.print();">
                 <i class="bi bi-printer me-1"></i>Print Grade Sheet
             </button>
-            <a href="/edu/student/performance.php" class="btn btn-primary btn-sm">
+            <a href="<?= APP_BASE_PATH ?>/student/performance.php" class="btn btn-primary btn-sm">
                 <i class="bi bi-graph-up me-1"></i>Academic Analytics
             </a>
         </div>

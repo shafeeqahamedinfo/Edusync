@@ -37,7 +37,7 @@ requireRole('Admin');
 
 <script>
 async function loadMaterials() {
-    const res = await EduSync.api('/edu/api/materials/list.php');
+    const res = await EduSync.api('/api/materials/list.php');
     const tbody = document.getElementById('materialsTableBody');
     if (res.success && Array.isArray(res.data)) {
         if (!res.data.length) {
@@ -56,7 +56,7 @@ async function loadMaterials() {
                 <td><small class="text-dark">${m.faculty_name}</small></td>
                 <td><span class="badge bg-secondary-subtle text-secondary text-uppercase">${m.file_type}</span></td>
                 <td class="text-end">
-                    <a href="/edu/${m.file_path}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2" download>
+                    <a href="/${m.file_path}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2" download>
                         <i class="bi bi-download me-1"></i>Download
                     </a>
                 </td>

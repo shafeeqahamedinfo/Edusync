@@ -86,7 +86,7 @@ $nid = NotificationService::send($studUid, "Test Timetable Class Reminder", "Cla
 assertRule($nid > 0, "NotificationService::send() creates notification with ID {$nid}");
 
 $nRow = $db->query("SELECT * FROM notifications WHERE id = {$nid}")->fetch(PDO::FETCH_ASSOC);
-assertRule($nRow['target_url'] === '/edu/student/timetable.php', "target_url automatically normalized with /edu/ prefix ({$nRow['target_url']})");
+assertRule($nRow['target_url'] === '/student/timetable.php', "target_url automatically normalized with / prefix ({$nRow['target_url']})");
 assertRule($nRow['category'] === 'classes' && $nRow['priority'] === 'high', "Category and Priority accurately stored ({$nRow['category']}, {$nRow['priority']})");
 
 // User data isolation: Faculty cannot fetch student's notifications
@@ -199,35 +199,35 @@ $db->exec("DELETE FROM scheduled_reminders WHERE id = {$testReminderId}");
 echo "\nSUITE 5: HTTP API Endpoints & Polling Verification\n";
 
 $cookieFile = tempnam(sys_get_temp_dir(), 'test_notif_api_');
-$loginRes = httpPostJson('http://localhost/edu/api/auth/login.php', [
+$loginRes = httpPostJson('http://localhost/api/auth/login.php', [
     'username' => 'student',
     'password' => 'student123'
 ], $cookieFile);
 assertRule($loginRes['status'] === 200 && ($loginRes['json']['success'] ?? false), "Student authenticated via API");
 
 // 1. List API
-$listRes = httpGet('http://localhost/edu/api/notifications/list.php?category=all', $cookieFile);
+$listRes = httpGet('http://localhost/api/notifications/list.php?category=all', $cookieFile);
 assertRule($listRes['status'] === 200 && ($listRes['json']['success'] ?? false), "GET /api/notifications/list.php returns 200 OK with notifications list");
 
 // 2. Unread Count API
-$countRes = httpGet('http://localhost/edu/api/notifications/unread-count.php', $cookieFile);
+$countRes = httpGet('http://localhost/api/notifications/unread-count.php', $cookieFile);
 assertRule($countRes['status'] === 200 && isset($countRes['json']['data']['unread_count']), "GET /api/notifications/unread-count.php returns unread count");
 
 // 3. Polling API
-$pollRes = httpGet('http://localhost/edu/api/notifications/poll.php?last_id=0', $cookieFile);
+$pollRes = httpGet('http://localhost/api/notifications/poll.php?last_id=0', $cookieFile);
 assertRule($pollRes['status'] === 200 && ($pollRes['json']['success'] ?? false), "GET /api/notifications/poll.php returns 200 OK with live polling payload");
 assertRule(isset($pollRes['json']['data']['preferences']), "Poll response provides user preferences for sound and desktop alerts");
 
 // 4. Mark All Read API
-$markAllRes = httpPostJson('http://localhost/edu/api/notifications/mark-all-read.php', ['category' => 'all'], $cookieFile);
+$markAllRes = httpPostJson('http://localhost/api/notifications/mark-all-read.php', ['category' => 'all'], $cookieFile);
 assertRule($markAllRes['status'] === 200 && ($markAllRes['json']['success'] ?? false), "POST /api/notifications/mark-all-read.php marks items as read");
 
 // 5. Preferences GET and POST
-$prefGet = httpGet('http://localhost/edu/api/notifications/preferences.php', $cookieFile);
+$prefGet = httpGet('http://localhost/api/notifications/preferences.php', $cookieFile);
 assertRule($prefGet['status'] === 200 && isset($prefGet['json']['data']['preferences']), "GET /api/notifications/preferences.php returns preferences");
 
 // 6. Push Subscription API
-$subRes = httpPostJson('http://localhost/edu/api/notifications/subscribe.php', [
+$subRes = httpPostJson('http://localhost/api/notifications/subscribe.php', [
     'endpoint' => 'https://fcm.googleapis.com/fcm/send/test-token-12345',
     'keys'     => [
         'p256dh' => 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QT9t0P6u7j5xZz8_test',
@@ -236,7 +236,7 @@ $subRes = httpPostJson('http://localhost/edu/api/notifications/subscribe.php', [
 ], $cookieFile);
 assertRule($subRes['status'] === 200 && ($subRes['json']['success'] ?? false), "POST /api/notifications/subscribe.php registers Web Push subscription");
 
-$unsubRes = httpPostJson('http://localhost/edu/api/notifications/unsubscribe.php', [
+$unsubRes = httpPostJson('http://localhost/api/notifications/unsubscribe.php', [
     'endpoint' => 'https://fcm.googleapis.com/fcm/send/test-token-12345'
 ], $cookieFile);
 assertRule($unsubRes['status'] === 200 && ($unsubRes['json']['success'] ?? false), "POST /api/notifications/unsubscribe.php unregisters Web Push subscription");
@@ -247,21 +247,21 @@ assertRule($unsubRes['status'] === 200 && ($unsubRes['json']['success'] ?? false
 echo "\nSUITE 6: UI Pages, Navigation & PWA Assets Verification\n";
 
 // Notifications Center Page
-$notifPage = httpGet('http://localhost/edu/notifications.php', $cookieFile);
-assertRule($notifPage['status'] === 200 && strpos($notifPage['raw'], 'Notifications &amp; Alarms') !== false, "GET /edu/notifications.php loads dedicated Notifications Center");
+$notifPage = httpGet('http://localhost/notifications.php', $cookieFile);
+assertRule($notifPage['status'] === 200 && strpos($notifPage['raw'], 'Notifications &amp; Alarms') !== false, "GET /notifications.php loads dedicated Notifications Center");
 assertRule(strpos($notifPage['raw'], 'preferencesModal') !== false, "Notifications page includes embedded Preferences modal");
 assertRule(strpos($notifPage['raw'], 'btnEnableDesktopNotif') !== false, "Notifications page includes Enable Desktop Alarms control");
 
 // PWA Manifest & Service Worker
-$manifestRes = httpGet('http://localhost/edu/manifest.json', $cookieFile);
+$manifestRes = httpGet('http://localhost/manifest.json', $cookieFile);
 assertRule($manifestRes['status'] === 200 && strpos($manifestRes['raw'], 'EduSync Academic Portal') !== false, "PWA manifest.json is accessible and valid");
 
-$swRes = httpGet('http://localhost/edu/sw.js', $cookieFile);
+$swRes = httpGet('http://localhost/sw.js', $cookieFile);
 assertRule($swRes['status'] === 200 && strpos($swRes['raw'], 'addEventListener(\'push\'') !== false, "Service Worker sw.js is accessible with push and click handlers");
 
 // Navbar bell badge check
 assertRule(strpos($notifPage['raw'], 'navbarNotificationBadge') !== false, "Navbar renders dynamic #navbarNotificationBadge for live unread count");
-assertRule(strpos($notifPage['raw'], 'notifications.js') !== false, "Page loads global /edu/assets/js/notifications.js engine");
+assertRule(strpos($notifPage['raw'], 'notifications.js') !== false, "Page loads global /assets/js/notifications.js engine");
 
 @unlink($cookieFile);
 

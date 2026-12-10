@@ -96,7 +96,7 @@ $semesters = $db->query("SELECT * FROM semesters ORDER BY semester_number ASC")-
 let sectionData = [];
 
 async function loadSections() {
-    const res = await EduSync.api('/edu/api/sections/list.php');
+    const res = await EduSync.api('/api/sections/list.php');
     if (res.success && Array.isArray(res.data)) {
         sectionData = res.data;
         renderSectionTable();
@@ -146,7 +146,7 @@ async function saveSection(e) {
     e.preventDefault();
     const form = document.getElementById('sectionForm');
     const formData = new FormData(form);
-    const res = await EduSync.api('/edu/api/sections/save.php', 'POST', formData);
+    const res = await EduSync.api('/api/sections/save.php', 'POST', formData);
     if (res.success) {
         EduSync.toast(res.message, 'success');
         bootstrap.Modal.getInstance(document.getElementById('sectionModal')).hide();
@@ -158,7 +158,7 @@ async function saveSection(e) {
 
 async function deleteSection(id) {
     if (!confirm('Are you sure you want to remove this section?')) return;
-    const res = await EduSync.api(`/edu/api/sections/index.php?id=${id}`, 'DELETE');
+    const res = await EduSync.api(`/api/sections/index.php?id=${id}`, 'DELETE');
     if (res.success) {
         EduSync.toast('Section removed.', 'success');
         loadSections();

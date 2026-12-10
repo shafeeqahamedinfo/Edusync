@@ -103,7 +103,7 @@ $recentSessions = $recentStmt->fetchAll();
                     <button type="submit" id="btn-submit-feedback" class="btn btn-primary py-2 fw-semibold">
                         <i class="bi bi-send-check-fill me-1"></i>Submit Feedback
                     </button>
-                    <a href="/edu/student/dashboard.php" class="btn btn-outline-secondary py-2">Skip & Return to Dashboard</a>
+                    <a href="<?= APP_BASE_PATH ?>/student/dashboard.php" class="btn btn-outline-secondary py-2">Skip & Return to Dashboard</a>
                 </div>
             </form>
         </div>
@@ -169,7 +169,7 @@ async function submitFeedback() {
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
 
-        const res = await EduSync.api('/edu/api/feedback/submit.php', 'POST', {
+        const res = await EduSync.api('/api/feedback/submit.php', 'POST', {
             session_id: sessionId,
             rating: rating,
             feedback: feedback,
@@ -179,7 +179,7 @@ async function submitFeedback() {
         if (res.success) {
             EduSync.toast('Feedback submitted successfully! Thank you.', 'success');
             setTimeout(() => {
-                window.location.href = '/edu/student/dashboard.php';
+                window.location.href = (window.APP_BASE || '') + '/student/dashboard.php';
             }, 800);
         } else {
             EduSync.toast(res.message || 'Submission error', 'danger');

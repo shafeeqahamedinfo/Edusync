@@ -44,7 +44,7 @@ try {
     $studentUsers = $studStmt->fetchAll();
 
     foreach ($studentUsers as $su) {
-        NotificationService::send((int)$su['user_id'], "New Assignment: $title", "Deadline: $deadline. Maximum marks: $maxMarks.", 'assignments', 'normal', '/edu/student/assignments.php');
+        NotificationService::send((int)$su['user_id'], "New Assignment: $title", "Deadline: $deadline. Maximum marks: $maxMarks.", 'assignments', 'normal', '/student/assignments.php');
     }
 
     logAudit($user['id'], 'CREATE_ASSIGNMENT', 'assignments', $assignmentId, "Created assignment $title");

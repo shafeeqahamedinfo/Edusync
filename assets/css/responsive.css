@@ -271,3 +271,71 @@ img, svg, video, canvas {
         scroll-behavior: auto !important;
     }
 }
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 0;
+    }
+    html, body {
+        margin: 0 !important;
+        padding: 5mm 7mm !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    nav.mobile-bottom-nav,
+    .mobile-bottom-nav,
+    .app-sidebar,
+    .app-header,
+    footer,
+    .no-print {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    .app-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        min-height: auto !important;
+    }
+    .content-body {
+        padding: 0 !important;
+    }
+    .fac-grid-table,
+    .student-grid-table,
+    .timetable-weekly-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        font-size: 9px !important;
+        line-height: 1.15 !important;
+    }
+    .fac-grid-table th,
+    .student-grid-table th,
+    .fac-grid-table td,
+    .student-grid-table td {
+        padding: 2px 4px !important;
+        height: auto !important;
+    }
+    .fac-grid-cell,
+    .student-grid-cell {
+        min-height: 0 !important;
+        height: auto !important;
+    }
+    .teaching-card,
+    .student-period-card {
+        padding: 3px 5px !important;
+        margin-bottom: 2px !important;
+        min-height: 0 !important;
+    }
+    .fac-free-period,
+    .free-period-box {
+        padding: 3px 2px !important;
+        font-size: 8.5px !important;
+    }
+    .fac-break-cell,
+    .student-break-cell {
+        padding: 3px 4px !important;
+        font-size: 9px !important;
+    }
+}

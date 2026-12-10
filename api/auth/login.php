@@ -73,7 +73,7 @@ try {
             $_SESSION['student_login_session_id'] = $eeRes['login_session_id'];
         }
         $roleName = $user['role_name'];
-        $redirectUrl = "/edu/" . strtolower($roleName) . "/dashboard.php";
+        $redirectUrl = "/" . strtolower($roleName) . "/dashboard.php";
 
         jsonResponse(true, 'Login successful.', [
             'user_id'      => (int)$user['id'],

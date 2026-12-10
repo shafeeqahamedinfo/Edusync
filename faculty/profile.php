@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h2 class="fw-bold text-dark mb-1"><i class="bi bi-person-workspace text-primary me-2"></i>Faculty Profile &amp; Desk</h2>
         <p class="text-muted small mb-0">View your academic profile, assigned courses, mentoring load, and account security.</p>
     </div>
-    <a href="/edu/faculty/dashboard.php" class="btn btn-outline-secondary btn-sm">
+    <a href="<?= APP_BASE_PATH ?>/faculty/dashboard.php" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
     </a>
 </div>

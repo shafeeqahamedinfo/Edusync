@@ -113,7 +113,7 @@ async function saveSettings(e) {
     const obj = {};
     formData.forEach((v, k) => obj[k] = v);
 
-    const res = await EduSync.api('/edu/api/settings/index.php', 'POST', obj);
+    const res = await EduSync.api('/api/settings/index.php', 'POST', obj);
     if (res.success) {
         EduSync.toast('Settings updated successfully.', 'success');
     } else {

@@ -105,7 +105,7 @@ $semesters = $db->query("SELECT * FROM semesters ORDER BY semester_number ASC")-
 let subjectData = [];
 
 async function loadSubjects() {
-    const res = await EduSync.api('/edu/api/subjects/list.php');
+    const res = await EduSync.api('/api/subjects/list.php');
     if (res.success && Array.isArray(res.data)) {
         subjectData = res.data;
         renderSubjectTable();
@@ -158,7 +158,7 @@ async function saveSubject(e) {
     e.preventDefault();
     const form = document.getElementById('subjectForm');
     const formData = new FormData(form);
-    const res = await EduSync.api('/edu/api/subjects/save.php', 'POST', formData);
+    const res = await EduSync.api('/api/subjects/save.php', 'POST', formData);
     if (res.success) {
         EduSync.toast(res.message, 'success');
         bootstrap.Modal.getInstance(document.getElementById('subjectModal')).hide();
@@ -170,7 +170,7 @@ async function saveSubject(e) {
 
 async function deleteSubject(id) {
     if (!confirm('Are you sure you want to remove this subject?')) return;
-    const res = await EduSync.api(`/edu/api/subjects/index.php?id=${id}`, 'DELETE');
+    const res = await EduSync.api(`/api/subjects/index.php?id=${id}`, 'DELETE');
     if (res.success) {
         EduSync.toast('Subject removed.', 'success');
         loadSubjects();

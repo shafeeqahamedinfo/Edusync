@@ -22,4 +22,4 @@ if ($currentUser && ($currentUser['role_name'] ?? '') === 'Student' && !empty($c
 }
 
 logoutUser();
-jsonResponse(true, 'Logged out successfully.', ['exit_restricted' => false, 'redirect_url' => '/edu/login.php?logged_out=1']);
+jsonResponse(true, 'Logged out successfully.', ['exit_restricted' => false, 'redirect_url' => '/login.php?logged_out=1']);

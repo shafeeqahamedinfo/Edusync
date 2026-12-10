@@ -13,6 +13,17 @@ if (!defined('DB_PASS')) define('DB_PASS', '');
 if (!defined('APP_TIMEZONE')) define('APP_TIMEZONE', 'Asia/Kolkata');
 date_default_timezone_set(APP_TIMEZONE);
 
+// Auto-detect application base path (e.g. '/edu' under XAMPP htdocs, '' on root domain)
+if (!defined('APP_BASE_PATH')) {
+    $rawDocRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+    $docRoot = ($rawDocRoot !== '') ? str_replace('\\', '/', realpath($rawDocRoot) ?: '') : '';
+    $appRoot = str_replace('\\', '/', realpath(__DIR__ . '/..') ?: '');
+    $basePath = ($docRoot !== '' && $appRoot !== '' && stripos($appRoot, $docRoot) === 0)
+        ? rtrim(substr($appRoot, strlen($docRoot)), '/')
+        : '/edu';
+    define('APP_BASE_PATH', $basePath);
+}
+
 /**
  * Returns a singleton PDO connection
  * @return PDO
@@ -25,6 +36,7 @@ function getDBConnection(): PDO {
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
+            PDO::ATTR_PERSISTENT         => true,
             PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci, time_zone = '" . date('P') . "'"
         ];
         try {

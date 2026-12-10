@@ -32,7 +32,7 @@ function httpGet($url, $cookie) {
 }
 
 echo "=== STEP 1: Admin Log In ===\n";
-$loginRes = httpPostJson('http://localhost/edu/api/auth/login.php', [
+$loginRes = httpPostJson('http://localhost/api/auth/login.php', [
     'username' => 'admin',
     'password' => 'admin123'
 ], $cookieFile);
@@ -40,7 +40,7 @@ echo "Admin Login: " . ($loginRes['success'] ? 'SUCCESS' : 'FAILED') . "\n";
 
 echo "\n=== STEP 2: Admin Adds Timetable Entry for Friday 08:30-09:30 ===\n";
 // Add to B Batch (Section 2)
-$saveRes = httpPostJson('http://localhost/edu/api/timetable/save.php', [
+$saveRes = httpPostJson('http://localhost/api/timetable/save.php', [
     'day_of_week'  => 'Friday',
     'start_time'   => '08:30:00',
     'end_time'     => '09:30:00',
@@ -68,13 +68,13 @@ foreach ($notifs as $n) {
 
 echo "\n=== STEP 4: Student Log In & View Timetable ===\n";
 $studentCookie = tempnam(sys_get_temp_dir(), 'test_stud_flow_');
-$studLogin = httpPostJson('http://localhost/edu/api/auth/login.php', [
+$studLogin = httpPostJson('http://localhost/api/auth/login.php', [
     'username' => 'student',
     'password' => 'student123'
 ], $studentCookie);
 echo "Student Login: " . ($studLogin['success'] ? 'SUCCESS' : 'FAILED') . "\n";
 
-$studTimetableHtml = httpGet('http://localhost/edu/student/timetable.php', $studentCookie);
+$studTimetableHtml = httpGet('http://localhost/student/timetable.php', $studentCookie);
 
 // In student's active sheet, verify the new Friday morning lecture
 if (strpos($studTimetableHtml, '2316') !== false && strpos($studTimetableHtml, 'Friday') !== false) {
@@ -93,13 +93,13 @@ if (strpos($studTimetableHtml, 'Engineering Ethics') !== false) {
 
 echo "\n=== STEP 5: Staff (Faculty) Log In & View Timetable ===\n";
 $facultyCookie = tempnam(sys_get_temp_dir(), 'test_fac_flow_');
-$facLogin = httpPostJson('http://localhost/edu/api/auth/login.php', [
+$facLogin = httpPostJson('http://localhost/api/auth/login.php', [
     'username' => 'faculty',
     'password' => 'faculty123'
 ], $facultyCookie);
 echo "Faculty Login: " . ($facLogin['success'] ? 'SUCCESS' : 'FAILED') . "\n";
 
-$facTimetableHtml = httpGet('http://localhost/edu/faculty/timetable.php', $facultyCookie);
+$facTimetableHtml = httpGet('http://localhost/faculty/timetable.php', $facultyCookie);
 
 // Check that Dr. Alan Turing sees Friday's lecture in My Teaching Schedule
 if (strpos($facTimetableHtml, 'Friday') !== false && strpos($facTimetableHtml, '22ETHS701') !== false) {
@@ -112,7 +112,7 @@ if (strpos($facTimetableHtml, 'Friday') !== false && strpos($facTimetableHtml, '
 echo "\n=== STEP 6: Clean Up Test Entry ===\n";
 if ($createdId) {
     $delCh = curl_init();
-    curl_setopt($delCh, CURLOPT_URL, 'http://localhost/edu/api/timetable/delete.php?id=' . $createdId);
+    curl_setopt($delCh, CURLOPT_URL, 'http://localhost/api/timetable/delete.php?id=' . $createdId);
     curl_setopt($delCh, CURLOPT_CUSTOMREQUEST, 'DELETE');
     curl_setopt($delCh, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($delCh, CURLOPT_COOKIEJAR, $cookieFile);

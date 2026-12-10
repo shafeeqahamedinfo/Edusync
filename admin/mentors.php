@@ -19,7 +19,7 @@ $sections = $db->query("SELECT id, name FROM sections ORDER BY name")->fetchAll(
         <h3 class="fw-bold text-dark mb-1"><i class="bi bi-diagram-3-fill text-primary me-2"></i>Mentor &amp; Mentee Management (HOD)</h3>
         <p class="text-muted small mb-0">Assign, reassign, balance automatically (5–20 mentees per mentor), and monitor department mentoring activity.</p>
     </div>
-    <a href="/edu/admin/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+    <a href="<?= APP_BASE_PATH ?>/admin/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
 </div>
 
 <div id="hodMentorAlert"></div>
@@ -297,7 +297,7 @@ function showHodAlert(msg, type = 'success') {
 }
 
 async function loadOverview() {
-    const res = await fetch('/edu/api/mentor/hod.php?action=overview');
+    const res = await fetch('/api/mentor/hod.php?action=overview');
     const j = await res.json();
     if (!j.success) return;
     const d = j.data;
@@ -311,7 +311,7 @@ async function loadOverview() {
 
 async function loadMonitoring() {
     const dept = document.getElementById('monDept').value;
-    const res = await fetch('/edu/api/mentor/hod.php?action=mentors' + (dept ? `&department_id=${dept}` : ''));
+    const res = await fetch('/api/mentor/hod.php?action=mentors' + (dept ? `&department_id=${dept}` : ''));
     const j = await res.json();
     if (!j.success) return;
     mentorsCache = j.data.mentors;
@@ -347,7 +347,7 @@ async function loadStudents() {
         section_id: document.getElementById('fSec').value,
         assigned: document.getElementById('fAssigned').value
     });
-    const res = await fetch('/edu/api/mentor/hod.php?' + params.toString());
+    const res = await fetch('/api/mentor/hod.php?' + params.toString());
     const j = await res.json();
     const tbody = document.getElementById('hodStudentsBody');
     if (!j.success || !j.data.students.length) {
@@ -391,7 +391,7 @@ document.getElementById('assignForm').addEventListener('submit', async (e) => {
         mentor_id: document.getElementById('assignMentorSelect').value,
         reason: document.getElementById('assignReason').value
     };
-    const res = await fetch('/edu/api/mentor/hod.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const res = await fetch('/api/mentor/hod.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const j = await res.json();
     if (j.success) {
         bootstrap.Modal.getInstance(document.getElementById('assignModal')).hide();
@@ -403,7 +403,7 @@ document.getElementById('assignForm').addEventListener('submit', async (e) => {
 async function removeAssignment(studentId) {
     const reason = prompt('Enter reason for removing mentor assignment:');
     if (!reason) return;
-    const res = await fetch('/edu/api/mentor/hod.php', {
+    const res = await fetch('/api/mentor/hod.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'remove', student_id: studentId, reason })
     });
@@ -420,7 +420,7 @@ async function loadAutoStudents() {
         semester_id: document.getElementById('autoSem').value,
         section_id: document.getElementById('autoSec').value
     });
-    const res = await fetch('/edu/api/mentor/hod.php?' + params.toString());
+    const res = await fetch('/api/mentor/hod.php?' + params.toString());
     const j = await res.json();
     const box = document.getElementById('autoStudentList');
     if (!j.success || !j.data.students.length) {
@@ -441,7 +441,7 @@ function toggleAllAuto(val) {
 async function previewAutoAssign() {
     const ids = Array.from(document.querySelectorAll('.auto-stu-cb:checked')).map(cb => parseInt(cb.value, 10));
     if (!ids.length) { alert('Select at least one unassigned student first.'); return; }
-    const res = await fetch('/edu/api/mentor/hod.php', {
+    const res = await fetch('/api/mentor/hod.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'auto_preview', student_ids: ids, department_id: document.getElementById('autoDept').value })
     });
@@ -463,7 +463,7 @@ async function previewAutoAssign() {
 
 async function confirmAutoAssign() {
     if (!autoPlanCache.length) return;
-    const res = await fetch('/edu/api/mentor/hod.php', {
+    const res = await fetch('/api/mentor/hod.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'auto_confirm', plan: autoPlanCache })
     });
@@ -475,7 +475,7 @@ async function confirmAutoAssign() {
 }
 
 async function loadHistory() {
-    const res = await fetch('/edu/api/mentor/hod.php?action=history');
+    const res = await fetch('/api/mentor/hod.php?action=history');
     const j = await res.json();
     const tbody = document.getElementById('hodHistoryBody');
     if (!j.success || !j.data.history.length) {
@@ -518,7 +518,7 @@ async function loadMeetingReports() {
         program_id: document.getElementById('repProg').value,
         meeting_date: document.getElementById('repDate').value
     });
-    const res = await fetch('/edu/api/mentor/hod.php?' + params.toString());
+    const res = await fetch('/api/mentor/hod.php?' + params.toString());
     const j = await res.json();
     const tbody = document.getElementById('hodMeetingReportsBody');
     if (!j.success || !j.data.reports.length) {
@@ -539,7 +539,7 @@ async function loadMeetingReports() {
 }
 
 async function viewHodMeetingDetail(meetingId) {
-    const res = await fetch(`/edu/api/mentor/hod.php?action=meeting_detail&meeting_id=${meetingId}`);
+    const res = await fetch(`/api/mentor/hod.php?action=meeting_detail&meeting_id=${meetingId}`);
     const j = await res.json();
     if (!j.success) { showHodAlert(j.message, 'danger'); return; }
     const { meeting, photos } = j.data;
@@ -566,8 +566,8 @@ async function viewHodMeetingDetail(meetingId) {
             const loc = p.location_label || meeting.meeting_location || meeting.meeting_type;
             return `
             <div class="col-6 col-md-4">
-                <a href="/edu/api/mentor/photo.php?id=${p.id}" target="_blank" class="d-block position-relative rounded border overflow-hidden">
-                    <img src="/edu/api/mentor/photo.php?id=${p.id}" class="img-fluid" style="height:130px;width:100%;object-fit:cover;" alt="${esc(p.original_filename)}">
+                <a href="<?= APP_BASE_PATH ?>/api/mentor/photo.php?id=${p.id}" target="_blank" class="d-block position-relative rounded border overflow-hidden">
+                    <img src="<?= APP_BASE_PATH ?>/api/mentor/photo.php?id=${p.id}" class="img-fluid" style="height:130px;width:100%;object-fit:cover;" alt="${esc(p.original_filename)}">
                     <div class="position-absolute bottom-0 start-0 end-0 px-2 py-1 text-white text-truncate" style="background:rgba(15,23,42,0.75);font-size:0.68rem;">
                         <i class="bi bi-geo-alt-fill text-warning me-1"></i>${esc(loc)}
                     </div>
@@ -655,7 +655,7 @@ async function viewHodMeetingDetail(meetingId) {
 
 <script>
 async function loadHodLoginLock() {
-    const res = await fetch('/edu/api/mentor/hod-early-exit.php').then(r => r.json());
+    const res = await fetch('/api/mentor/hod-early-exit.php').then(r => r.json());
     if (!res.success || !res.data) return;
     const pol = res.data.policy || {};
     document.getElementById('lockPolEnabled').value = pol.is_enabled ?? 1;
@@ -676,7 +676,7 @@ async function loadHodLoginLock() {
 }
 
 async function saveHodLoginLockPolicy() {
-    const res = await fetch('/edu/api/mentor/hod-early-exit.php', {
+    const res = await fetch('/api/mentor/hod-early-exit.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

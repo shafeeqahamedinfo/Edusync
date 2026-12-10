@@ -813,7 +813,7 @@ class TimetableService {
             $facStmt->execute([$entry['faculty_id']]);
             $facUserId = $facStmt->fetchColumn();
             if ($facUserId) {
-                NotificationService::send((int)$facUserId, $title, $message, 'classes', 'high', '/edu/faculty/timetable.php');
+                NotificationService::send((int)$facUserId, $title, $message, 'classes', 'high', '/faculty/timetable.php');
             }
 
             // If old faculty was different, notify old faculty too
@@ -822,7 +822,7 @@ class TimetableService {
                 $oldFacStmt->execute([$oldData['faculty_id']]);
                 $oldFacUserId = $oldFacStmt->fetchColumn();
                 if ($oldFacUserId) {
-                    NotificationService::send((int)$oldFacUserId, "Timetable Assignment Changed", "You have been reassigned from {$subCode} ({$secName}) on {$day}.", 'classes', 'high', '/edu/faculty/timetable.php');
+                    NotificationService::send((int)$oldFacUserId, "Timetable Assignment Changed", "You have been reassigned from {$subCode} ({$secName}) on {$day}.", 'classes', 'high', '/faculty/timetable.php');
                 }
             }
 
@@ -833,14 +833,14 @@ class TimetableService {
 
             if (!empty($studUserIds)) {
                 foreach ($studUserIds as $sUid) {
-                    NotificationService::send((int)$sUid, $title, $message, 'classes', 'high', '/edu/student/timetable.php');
+                    NotificationService::send((int)$sUid, $title, $message, 'classes', 'high', '/student/timetable.php');
                 }
             }
 
             // 3. Notify Administrators of Timetable Event
             $adminUids = $db->query("SELECT id FROM users WHERE role_name = 'Admin'")->fetchAll(PDO::FETCH_COLUMN);
             foreach ($adminUids as $admUid) {
-                NotificationService::send((int)$admUid, "Admin Alert: {$title}", "{$message} (Section: {$secName})", 'classes', 'normal', '/edu/admin/timetable.php');
+                NotificationService::send((int)$admUid, "Admin Alert: {$title}", "{$message} (Section: {$secName})", 'classes', 'normal', '/admin/timetable.php');
             }
         } catch (Exception $e) {
             // Non-blocking

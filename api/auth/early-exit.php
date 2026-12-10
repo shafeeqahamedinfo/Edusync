@@ -44,7 +44,7 @@ try {
         logoutUser();
         jsonResponse(true, 'Early logout authorized by mentor PIN.', [
             'authorized'   => true,
-            'redirect_url' => '/edu/login.php?logged_out=1',
+            'redirect_url' => APP_BASE_PATH . '/login.php?logged_out=1',
         ]);
     } else {
         jsonResponse(false, 'Invalid action.', [], 400);

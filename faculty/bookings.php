@@ -19,7 +19,7 @@ $classrooms = $db->query("SELECT id, classroom_name, room_number, capacity, clas
         <h3 class="fw-bold text-dark mb-1"><i class="bi bi-building-check text-primary me-2"></i>Smart Classroom Booking</h3>
         <p class="text-muted small mb-0">Search timetable-free classrooms, submit booking requests, track approvals, and view the live room calendar.</p>
     </div>
-    <a href="/edu/faculty/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+    <a href="<?= APP_BASE_PATH ?>/faculty/dashboard.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
 </div>
 
 <div id="staffBookingAlert"></div>
@@ -251,7 +251,7 @@ async function searchRooms(e) {
         department_id: document.getElementById('sDept').value,
         facilities: facs
     });
-    const res = await fetch('/edu/api/bookings/staff-portal.php?' + params.toString());
+    const res = await fetch('/api/bookings/staff-portal.php?' + params.toString());
     const j = await res.json();
     const tbody = document.getElementById('searchRoomsBody');
     if (!j.success) { showAlert(j.message, 'danger'); return; }
@@ -296,7 +296,7 @@ async function refreshEligibleRooms(preselectId = null) {
         end_time: document.getElementById('bEnd').value,
         min_capacity: document.getElementById('bParticipants').value
     });
-    const res = await fetch('/edu/api/bookings/staff-portal.php?' + params.toString());
+    const res = await fetch('/api/bookings/staff-portal.php?' + params.toString());
     const j = await res.json();
     const sel = document.getElementById('bClassroom');
     if (!j.success) { sel.innerHTML = '<option value="">Invalid time range</option>'; return; }
@@ -317,7 +317,7 @@ document.getElementById('newBookingForm').addEventListener('submit', async (e) =
     e.preventDefault();
     const payload = Object.fromEntries(new FormData(e.target).entries());
     payload.action = 'create_request';
-    const res = await fetch('/edu/api/bookings/staff-portal.php', {
+    const res = await fetch('/api/bookings/staff-portal.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
     });
     const j = await res.json();
@@ -330,7 +330,7 @@ document.getElementById('newBookingForm').addEventListener('submit', async (e) =
 });
 
 async function loadMyBookings() {
-    const res = await fetch('/edu/api/bookings/staff-portal.php?action=my_bookings');
+    const res = await fetch('/api/bookings/staff-portal.php?action=my_bookings');
     const j = await res.json();
     const tbody = document.getElementById('myBookingsBody');
     if (!j.success || !j.data.bookings.length) {
@@ -364,7 +364,7 @@ async function loadMyBookings() {
 async function cancelMyBooking(id) {
     const reason = prompt('Reason for cancelling this pending request:');
     if (reason === null) return;
-    const res = await fetch('/edu/api/bookings/staff-portal.php', {
+    const res = await fetch('/api/bookings/staff-portal.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'cancel_request', booking_id: id, reason, csrf_token: csrfToken })
     });
@@ -375,7 +375,7 @@ async function cancelMyBooking(id) {
 
 async function completeMyBooking(id) {
     const remarks = prompt('Enter completion remarks (optional):') ?? '';
-    const res = await fetch('/edu/api/bookings/staff-portal.php', {
+    const res = await fetch('/api/bookings/staff-portal.php', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'complete_booking', booking_id: id, remarks, csrf_token: csrfToken })
     });
@@ -401,7 +401,7 @@ function initCalendar() {
                     department_id: document.getElementById('calDept').value,
                     status: document.getElementById('calStatus').value
                 });
-                const res = await fetch('/edu/api/bookings/staff-portal.php?' + params.toString());
+                const res = await fetch('/api/bookings/staff-portal.php?' + params.toString());
                 const j = await res.json();
                 successCb(j.success ? j.data.events : []);
             } catch (err) { failureCb(err); }

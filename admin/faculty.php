@@ -108,7 +108,7 @@ $departments = $db->query("SELECT * FROM departments WHERE status='active' ORDER
 let facultyData = [];
 
 async function loadFaculty() {
-    const res = await EduSync.api('/edu/api/faculty/list.php');
+    const res = await EduSync.api('/api/faculty/list.php');
     if (res.success && Array.isArray(res.data)) {
         facultyData = res.data;
         renderFacultyTable();
@@ -165,7 +165,7 @@ async function saveFaculty(e) {
     e.preventDefault();
     const form = document.getElementById('facultyForm');
     const formData = new FormData(form);
-    const res = await EduSync.api('/edu/api/faculty/save.php', 'POST', formData);
+    const res = await EduSync.api('/api/faculty/save.php', 'POST', formData);
     if (res.success) {
         EduSync.toast(res.message, 'success');
         bootstrap.Modal.getInstance(document.getElementById('facultyModal')).hide();
@@ -177,7 +177,7 @@ async function saveFaculty(e) {
 
 async function deleteFaculty(id) {
     if (!confirm('Are you sure you want to remove this faculty record?')) return;
-    const res = await EduSync.api(`/edu/api/faculty/index.php?id=${id}`, 'DELETE');
+    const res = await EduSync.api(`/api/faculty/index.php?id=${id}`, 'DELETE');
     if (res.success) {
         EduSync.toast('Faculty removed.', 'success');
         loadFaculty();

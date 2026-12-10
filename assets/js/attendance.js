@@ -157,7 +157,7 @@ class DynamicQRAttendance {
         this.isRefreshing = true;
 
         try {
-            const res = await EduSync.api(`/edu/api/attendance/refresh-token.php?session_id=${this.sessionId}`);
+            const res = await EduSync.api(`/api/attendance/refresh-token.php?session_id=${this.sessionId}`);
             if (res.success && res.data) {
                 if (res.data.qr_payload) {
                     this.renderQR(res.data.qr_payload);
@@ -188,7 +188,7 @@ class DynamicQRAttendance {
         this.isRotatingPin = true;
 
         try {
-            const res = await EduSync.api(`/edu/api/attendance/rotate-pin.php?session_id=${this.sessionId}`, 'POST');
+            const res = await EduSync.api(`/api/attendance/rotate-pin.php?session_id=${this.sessionId}`, 'POST');
             if (res.success && res.data) {
                 this.renderPIN(res.data.pin_code);
                 this.pinRemainingSeconds = res.data.expiration_seconds || this.expirationSeconds;
@@ -213,7 +213,7 @@ class DynamicQRAttendance {
         const poll = async () => {
             if (!this.sessionId) return;
             try {
-                const res = await EduSync.api(`/edu/api/attendance/status.php?session_id=${this.sessionId}`);
+                const res = await EduSync.api(`/api/attendance/status.php?session_id=${this.sessionId}`);
                 if (res.success && res.data) {
                     this.updateStatsUI(res.data);
                 }

@@ -362,7 +362,7 @@ class ClassroomBookingService {
         $roleLabel = $requesterType === 'student' ? 'Student' : 'Faculty';
         $notifTitle = "New {$roleLabel} Classroom Booking Request: {$title}";
         $notifMsg = "{$requesterName} requested {$crName} on {$bookingDate} (" . substr($startTime, 0, 5) . " - " . substr($endTime, 0, 5) . "). Review and take action.";
-        $notifUrl = "/edu/admin/classroom-bookings.php?id={$bookingId}";
+        $notifUrl = "/admin/classroom-bookings.php?id={$bookingId}";
         
         NotificationService::broadcast('admin', $notifTitle, $notifMsg, 'classes', 'normal', $notifUrl, null, $userId);
 
@@ -519,7 +519,7 @@ class ClassroomBookingService {
                 $isStudent = ($info['requester_type'] === 'student');
                 $notifTitle = "Classroom Booking Approved: {$info['classroom_name']}";
                 $notifMsg = "Your booking '{$booking['booking_title']}' for {$info['classroom_name']} on {$booking['booking_date']} (" . substr($booking['start_time'], 0, 5) . " - " . substr($booking['end_time'], 0, 5) . ") has been approved." . ($adminNote ? " Note: {$adminNote}" : "");
-                $notifUrl = $isStudent ? "/edu/student/bookings.php?id={$bookingId}" : "/edu/faculty/bookings.php?id={$bookingId}";
+                $notifUrl = $isStudent ? "/student/bookings.php?id={$bookingId}" : "/faculty/bookings.php?id={$bookingId}";
                 NotificationService::send((int)$info['user_id'], $notifTitle, $notifMsg, 'classes', 'high', $notifUrl);
             }
 
@@ -578,7 +578,7 @@ class ClassroomBookingService {
             $isStudent = ($info['requester_type'] === 'student');
             $notifTitle = "Classroom Booking Rejected: {$booking['booking_title']}";
             $notifMsg = "Your booking request for {$info['classroom_name']} on {$booking['booking_date']} was declined. Reason: {$reason}";
-            $notifUrl = $isStudent ? "/edu/student/bookings.php?id={$bookingId}" : "/edu/faculty/bookings.php?id={$bookingId}";
+            $notifUrl = $isStudent ? "/student/bookings.php?id={$bookingId}" : "/faculty/bookings.php?id={$bookingId}";
             NotificationService::send((int)$info['user_id'], $notifTitle, $notifMsg, 'classes', 'normal', $notifUrl);
         }
 
@@ -665,7 +665,7 @@ class ClassroomBookingService {
                 $isStudent = ($info['requester_type'] === 'student');
                 $notifTitle = "Booking Rescheduled & Approved: {$info['classroom_name']}";
                 $notifMsg = "Your booking '{$booking['booking_title']}' has been rescheduled to {$info['classroom_name']} on {$newDate} (" . substr($newStartTime, 0, 5) . " - " . substr($newEndTime, 0, 5) . ")." . ($adminReason ? " Reason: {$adminReason}" : "");
-                $notifUrl = $isStudent ? "/edu/student/bookings.php?id={$bookingId}" : "/edu/faculty/bookings.php?id={$bookingId}";
+                $notifUrl = $isStudent ? "/student/bookings.php?id={$bookingId}" : "/faculty/bookings.php?id={$bookingId}";
                 NotificationService::send((int)$info['user_id'], $notifTitle, $notifMsg, 'classes', 'high', $notifUrl);
             }
 
@@ -754,14 +754,14 @@ class ClassroomBookingService {
             $isStudent = ($info['requester_type'] === 'student');
             $notifTitle = "Booking Cancelled by Admin: {$booking['booking_title']}";
             $notifMsg = "Your approved reservation for {$info['classroom_name']} on {$booking['booking_date']} was cancelled. Reason: {$reason}";
-            $notifUrl = $isStudent ? "/edu/student/bookings.php?id={$bookingId}" : "/edu/faculty/bookings.php?id={$bookingId}";
+            $notifUrl = $isStudent ? "/student/bookings.php?id={$bookingId}" : "/faculty/bookings.php?id={$bookingId}";
             NotificationService::send((int)$info['user_id'], $notifTitle, $notifMsg, 'classes', 'high', $notifUrl);
         } elseif ($role === 'Faculty' || $role === 'Student') {
             // Notify admin of requester cancellation
             $actorLabel = $role === 'Student' ? 'Student' : 'Faculty';
             $notifTitle = "{$actorLabel} Cancelled Booking: {$booking['booking_title']}";
             $notifMsg = "{$info['requester_name']} cancelled their booking for {$info['classroom_name']} on {$booking['booking_date']}. Reason: {$reason}";
-            $notifUrl = "/edu/admin/classroom-bookings.php?id={$bookingId}";
+            $notifUrl = "/admin/classroom-bookings.php?id={$bookingId}";
             NotificationService::broadcast('admin', $notifTitle, $notifMsg, 'classes', 'normal', $notifUrl);
         }
 

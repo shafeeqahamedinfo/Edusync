@@ -331,7 +331,7 @@ if (!in_array($activeTab, ['sessions', 'audit', 'gps', 'decks'], true)) {
 
 <script>
 async function loadPresentations() {
-    const res = await EduSync.api('/edu/api/presentation/list.php');
+    const res = await EduSync.api('/api/presentation/list.php');
     const allBody = document.getElementById('allDecksBody');
     if (res.success && Array.isArray(res.data)) {
         if (!res.data.length) {
@@ -349,10 +349,10 @@ async function loadPresentations() {
                     <td class="text-end text-nowrap">
                         ${p.file_path ? `
                             <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
-                                <a href="/edu/${p.file_path}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2 text-nowrap" title="View file in new tab">
+                                <a href="/${p.file_path}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2 text-nowrap" title="View file in new tab">
                                     <i class="bi bi-eye me-1"></i>View
                                 </a>
-                                <a href="/edu/${p.file_path}" download class="btn btn-sm btn-outline-secondary py-1 px-2" title="Download">
+                                <a href="/${p.file_path}" download class="btn btn-sm btn-outline-secondary py-1 px-2" title="Download">
                                     <i class="bi bi-download"></i>
                                 </a>
                             </div>
@@ -366,7 +366,7 @@ async function loadPresentations() {
     // Active Sessions
     const activeBody = document.getElementById('activeSessionsBody');
     try {
-        const aRes = await fetch('/edu/api/reports/analytics.php');
+        const aRes = await fetch('/api/reports/analytics.php');
         const d = await aRes.json();
         activeBody.innerHTML = `
             <tr>
@@ -416,7 +416,7 @@ async function loadHodGpsAttendance() {
             const val = document.getElementById(id)?.value || '';
             if (val) params.set(k, val);
         });
-        const res = await EduSync.api('/edu/api/classroom/hod-attendance.php?' + params.toString());
+        const res = await EduSync.api('/api/classroom/hod-attendance.php?' + params.toString());
         if (!res.success || !res.data) return;
         const pol = res.data.policy || {};
         if (document.getElementById('hodPolicyRadius')) document.getElementById('hodPolicyRadius').value = pol.default_allowed_radius ?? 50;
@@ -446,7 +446,7 @@ async function loadHodGpsAttendance() {
 }
 
 async function saveHodGpsPolicy() {
-    const res = await EduSync.api('/edu/api/classroom/attendance-policy.php', 'POST', {
+    const res = await EduSync.api('/api/classroom/attendance-policy.php', 'POST', {
         default_allowed_radius: parseInt(document.getElementById('hodPolicyRadius').value || '50', 10),
         default_min_attendance_pct: parseInt(document.getElementById('hodPolicyMinPct').value || '75', 10),
         default_location_interval_sec: parseInt(document.getElementById('hodPolicyInterval').value || '60', 10)
@@ -462,7 +462,7 @@ async function loadAdminMonitoring() {
     const monBody = document.getElementById('adminMonitoringBody');
     if (!monBody) return;
     try {
-        const res = await EduSync.api('/edu/api/classroom/monitoring.php');
+        const res = await EduSync.api('/api/classroom/monitoring.php');
         if (!res.success || !res.data || !Array.isArray(res.data.records)) {
             monAllRecords = [];
         } else {

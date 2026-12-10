@@ -188,7 +188,7 @@ if ($session) {
 ?>
 <style></style>
 
-<link rel="stylesheet" href="/edu/assets/css/classroom-interactive.css?v=<?= time() ?>">
+<link rel="stylesheet" href="<?= APP_BASE_PATH ?>/assets/css/classroom-interactive.css?v=<?= time() ?>">
 
 <?php if (!empty($bookingNotice)): ?>
     <div class="alert alert-<?= $bookingNotice['type'] ?> border-0 shadow-sm p-3 mb-4 rounded-3 d-flex align-items-center gap-2">
@@ -200,7 +200,7 @@ if ($session) {
 <?php if (!empty($commandConsoleError)): ?>
     <div class="alert alert-danger border-0 shadow-sm p-3 mb-4 rounded-3 d-flex align-items-center justify-content-between gap-2">
         <div><i class="bi bi-exclamation-triangle-fill me-2"></i><?= htmlspecialchars($commandConsoleError) ?></div>
-        <a href="/edu/faculty/start-classroom.php?view=overview" class="btn btn-sm btn-outline-danger">Back to Live Classroom</a>
+        <a href="<?= APP_BASE_PATH ?>/faculty/start-classroom.php?view=overview" class="btn btn-sm btn-outline-danger">Back to Live Classroom</a>
     </div>
 <?php endif; ?>
 
@@ -215,7 +215,7 @@ if ($session) {
             <h2 class="fw-bold mb-0 text-dark"><?= htmlspecialchars($tt['subject_name']) ?> (<?= htmlspecialchars($tt['subject_code']) ?>)</h2>
             <p class="text-muted small mb-0">Select Physical Class or Live Classroom for this scheduled timetable period.</p>
         </div>
-        <a href="/edu/faculty/start-classroom.php?view=overview" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/start-classroom.php?view=overview" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>Back to Live Classroom
         </a>
     </div>
@@ -250,11 +250,11 @@ if ($session) {
                 </p>
             </div>
             <?php if ($existingTcs['class_type'] === 'LIVE_CLASSROOM' && !empty($existingTcs['live_class_session_id'])): ?>
-                <a href="/edu/faculty/start-classroom.php?session_id=<?= (int)$existingTcs['live_class_session_id'] ?>" class="btn btn-primary fw-semibold">
+                <a href="/faculty/start-classroom.php?session_id=<?= (int)$existingTcs['live_class_session_id'] ?>" class="btn btn-primary fw-semibold">
                     <i class="bi bi-broadcast me-1"></i>Open Live Control Panel
                 </a>
             <?php else: ?>
-                <a href="/edu/faculty/attendance.php?timetable_id=<?= (int)$tt['id'] ?>" class="btn btn-primary fw-semibold">
+                <a href="/faculty/attendance.php?timetable_id=<?= (int)$tt['id'] ?>" class="btn btn-primary fw-semibold">
                     <i class="bi bi-qr-code me-1"></i>Manage Physical Attendance
                 </a>
             <?php endif; ?>
@@ -267,7 +267,7 @@ if ($session) {
                     <h5 class="fw-bold text-dark mb-0">Dynamic QR &amp; 4-Digit Attendance PIN</h5>
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="/edu/faculty/attendance.php?timetable_id=<?= (int)$tt['id'] ?>" class="btn btn-outline-primary btn-sm">Open Full Attendance Sheet</a>
+                    <a href="/faculty/attendance.php?timetable_id=<?= (int)$tt['id'] ?>" class="btn btn-outline-primary btn-sm">Open Full Attendance Sheet</a>
                     <button type="button" class="btn btn-danger btn-sm fw-semibold" onclick="endPhysicalClassSession(<?= (int)$existingTcs['attendance_session_id'] ?>, <?= (int)$tt['id'] ?>)">
                         <i class="bi bi-stop-circle-fill me-1"></i>End Session
                     </button>
@@ -363,7 +363,7 @@ if ($session) {
                     <h5 class="fw-bold text-dark mb-0">Dynamic QR &amp; 4-Digit Attendance PIN</h5>
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="/edu/faculty/attendance.php?timetable_id=<?= (int)$tt['id'] ?>" class="btn btn-outline-primary btn-sm">Open Full Attendance Sheet</a>
+                    <a href="/faculty/attendance.php?timetable_id=<?= (int)$tt['id'] ?>" class="btn btn-outline-primary btn-sm">Open Full Attendance Sheet</a>
                     <button type="button" id="btnEndPhysicalLive" class="btn btn-danger btn-sm fw-semibold d-none">
                         <i class="bi bi-stop-circle-fill me-1"></i>End Session
                     </button>
@@ -397,7 +397,7 @@ if ($session) {
         const btn = document.getElementById(action === 'start_physical' ? 'btnStartPhysicalClass' : 'btnCreateLiveClassroom');
         if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Starting...'; }
         try {
-            const res = await EduSync.api('/edu/api/classroom/command-console.php', 'POST', {
+            const res = await EduSync.api('/api/classroom/command-console.php', 'POST', {
                 action: action,
                 timetable_id: timetableId
             });
@@ -408,7 +408,7 @@ if ($session) {
             }
             if (action === 'create_live') {
                 EduSync.toast('Live Classroom created! Opening Control Panel...', 'success');
-                window.location.href = '/edu/faculty/start-classroom.php?session_id=' + res.data.session_id;
+                window.location.href = (window.APP_BASE || '') + '/faculty/start-classroom.php?session_id=' + res.data.session_id;
                 return;
             }
             // Show Physical Class QR + 4-Digit PIN
@@ -436,11 +436,11 @@ if ($session) {
     async function endPhysicalClassSession(attSessionId, timetableId) {
         if (!confirm('Are you sure you want to end this physical class session?')) return;
         try {
-            const res = await EduSync.api('/edu/api/attendance/end-session.php', 'POST', { session_id: attSessionId });
+            const res = await EduSync.api('/api/attendance/end-session.php', 'POST', { session_id: attSessionId });
             if (res.success) {
                 EduSync.toast('Physical class session ended!', 'success');
                 setTimeout(() => {
-                    window.location.href = '/edu/faculty/attendance.php?timetable_id=' + timetableId;
+                    window.location.href = (window.APP_BASE || '') + '/faculty/attendance.php?timetable_id=' + timetableId;
                 }, 600);
             } else {
                 EduSync.toast(res.message || 'Could not end session.', 'danger');
@@ -453,16 +453,31 @@ if ($session) {
     function pollPhysicalAttendance(attSessionId) {
         const load = async () => {
             try {
-                const res = await EduSync.api('/edu/api/attendance/status.php?session_id=' + attSessionId);
+                const res = await EduSync.api('/api/attendance/status.php?session_id=' + attSessionId);
                 const feed = document.getElementById('physicalLiveFeed');
-                if (res.success && res.data && Array.isArray(res.data.records)) {
-                    if (res.data.records.length === 0) {
+                if (!feed) return;
+                if (res.success && res.data) {
+                    const list = Array.isArray(res.data.attendees) ? res.data.attendees : (Array.isArray(res.data.records) ? res.data.records : []);
+                    if (list.length === 0) {
                         feed.innerHTML = '<span class="text-muted">No students marked yet.</span>';
                     } else {
-                        feed.innerHTML = res.data.records.map(r => `<div class="d-flex justify-content-between border-bottom py-1"><span>${r.student_name || r.register_number}</span><span class="badge bg-success">${r.attendance_status || 'Present'}</span></div>`).join('');
+                        feed.innerHTML = list.map(r => `
+                            <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                                <div>
+                                    <strong class="text-dark">${r.student_name || r.register_number}</strong>
+                                    ${r.marked_at_formatted ? `<small class="text-muted ms-1 font-mono">${r.marked_at_formatted}</small>` : ''}
+                                </div>
+                                <span class="badge bg-success">${r.attendance_status || 'Present'}</span>
+                            </div>
+                        `).join('');
                     }
+                } else {
+                    feed.innerHTML = '<span class="text-muted">No students marked yet.</span>';
                 }
-            } catch (e) {}
+            } catch (e) {
+                const feed = document.getElementById('physicalLiveFeed');
+                if (feed) feed.innerHTML = '<span class="text-danger">Unable to load live attendance.</span>';
+            }
         };
         load();
         setInterval(load, 5000);
@@ -478,14 +493,14 @@ if ($session) {
         </div>
         <div class="d-flex flex-wrap gap-2">
             <?php if (!empty($moduleOverview['upcoming_periods'])): ?>
-                <a href="/edu/faculty/start-classroom.php?timetable_id=<?= (int)$moduleOverview['upcoming_periods'][0]['id'] ?>" class="btn btn-primary btn-sm fw-semibold px-3">
+                <a href="/faculty/start-classroom.php?timetable_id=<?= (int)$moduleOverview['upcoming_periods'][0]['id'] ?>" class="btn btn-primary btn-sm fw-semibold px-3">
                     <i class="bi bi-play-circle-fill me-1"></i>Start Class
                 </a>
             <?php endif; ?>
-            <a href="/edu/faculty/attendance.php" class="btn btn-outline-primary btn-sm fw-semibold px-3">
+            <a href="<?= APP_BASE_PATH ?>/faculty/attendance.php" class="btn btn-outline-primary btn-sm fw-semibold px-3">
                 <i class="bi bi-file-earmark-bar-graph me-1"></i>View Attendance Reports
             </a>
-            <a href="/edu/faculty/presentation.php" class="btn btn-outline-secondary btn-sm px-3">
+            <a href="<?= APP_BASE_PATH ?>/faculty/presentation.php" class="btn btn-outline-secondary btn-sm px-3">
                 <i class="bi bi-file-slides me-1"></i>Presentations
             </a>
         </div>
@@ -533,7 +548,7 @@ if ($session) {
                         <div class="fw-bold text-dark"><?= htmlspecialchars($as['subject_name']) ?> (<?= htmlspecialchars($as['subject_code']) ?>)</div>
                         <small class="text-muted">Sec <?= htmlspecialchars($as['section_name']) ?> &bull; <?= htmlspecialchars($as['classroom_name'] ?: $as['room_number'] ?: 'Virtual') ?></small>
                     </div>
-                    <a href="/edu/faculty/start-classroom.php?session_id=<?= (int)$as['id'] ?>" class="btn btn-success btn-sm fw-semibold text-nowrap">Open Control Panel</a>
+                    <a href="/faculty/start-classroom.php?session_id=<?= (int)$as['id'] ?>" class="btn btn-success btn-sm fw-semibold text-nowrap">Open Control Panel</a>
                 </div>
             </div>
             <?php endforeach; ?>
@@ -545,7 +560,7 @@ if ($session) {
     <h5 class="fw-bold text-dark mb-3"><i class="bi bi-calendar-day text-primary me-2"></i>Today's Timetable (<?= htmlspecialchars($moduleOverview['day_name']) ?>, <?= htmlspecialchars($moduleOverview['date']) ?>)</h5>
     <?php if (empty($moduleOverview['today_periods'])): ?>
         <div class="card card-custom p-4 text-center text-muted mb-4 border-0 shadow-sm">
-            No timetable periods scheduled for today. You can still manage slides in <a href="/edu/faculty/presentation.php">Presentations</a>.
+            No timetable periods scheduled for today. You can still manage slides in <a href="<?= APP_BASE_PATH ?>/faculty/presentation.php">Presentations</a>.
         </div>
     <?php else: ?>
         <div class="row g-3 mb-4">
@@ -573,15 +588,15 @@ if ($session) {
                     </div>
                     <div class="mt-auto pt-2 border-top d-flex gap-2">
                         <?php if ($tp['class_type'] === 'LIVE_CLASSROOM' && !empty($tp['live_class_session_id']) && in_array($st, ['ACTIVE','PAUSED','ENDED','ATTENDANCE_FINALIZED'], true)): ?>
-                            <a href="/edu/faculty/start-classroom.php?session_id=<?= (int)$tp['live_class_session_id'] ?><?= in_array($st, ['ENDED','ATTENDANCE_FINALIZED'], true) ? '&attendance_summary=1' : '' ?>" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+                            <a href="/faculty/start-classroom.php?session_id=<?= (int)$tp['live_class_session_id'] ?><?= in_array($st, ['ENDED','ATTENDANCE_FINALIZED'], true) ? '&attendance_summary=1' : '' ?>" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
                                 <?= in_array($st, ['ENDED','ATTENDANCE_FINALIZED'], true) ? 'View Attendance Report' : 'Open Control Panel' ?>
                             </a>
                         <?php elseif ($tp['class_type'] === 'PHYSICAL' && in_array($st, ['ENDED','ATTENDANCE_FINALIZED'], true)): ?>
-                            <a href="/edu/faculty/attendance.php?timetable_id=<?= (int)$tp['id'] ?>" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+                            <a href="/faculty/attendance.php?timetable_id=<?= (int)$tp['id'] ?>" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
                                 View Attendance Report
                             </a>
                         <?php else: ?>
-                            <a href="/edu/faculty/start-classroom.php?timetable_id=<?= (int)$tp['id'] ?>" class="btn btn-primary btn-sm w-100 fw-semibold">
+                            <a href="/faculty/start-classroom.php?timetable_id=<?= (int)$tp['id'] ?>" class="btn btn-primary btn-sm w-100 fw-semibold">
                                 <i class="bi bi-terminal me-1"></i>Open Class Command Console
                             </a>
                         <?php endif; ?>
@@ -674,10 +689,10 @@ if ($session) {
                 <span class="badge bg-white bg-opacity-10 text-white-50 border border-white border-opacity-25 font-mono px-3 py-2">
                     PIN: <?= htmlspecialchars($session['session_code']) ?> (Closed)
                 </span>
-                <a href="/edu/faculty/presentation.php" class="btn btn-primary btn-sm py-2 px-3 fw-semibold">
+                <a href="<?= APP_BASE_PATH ?>/faculty/presentation.php" class="btn btn-primary btn-sm py-2 px-3 fw-semibold">
                     <i class="bi bi-broadcast me-1"></i>Start New Classroom
                 </a>
-                <a href="/edu/faculty/dashboard.php" class="btn btn-outline-light btn-sm py-2 px-3 fw-semibold">
+                <a href="<?= APP_BASE_PATH ?>/faculty/dashboard.php" class="btn btn-outline-light btn-sm py-2 px-3 fw-semibold">
                     <i class="bi bi-grid-1x2 me-1"></i>Dashboard
                 </a>
             <?php else: ?>
@@ -731,7 +746,7 @@ if ($session) {
             <small class="text-dark">Code: <strong class="font-mono text-primary" id="attendance-pin-badge"><?= $session['attendance_session_id'] ?></strong> &bull; Period attendance verified independently via Haversine Geo-Fencing &amp; QR/PIN.</small>
         </div>
     </div>
-    <a href="/edu/faculty/attendance.php" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold">
+    <a href="<?= APP_BASE_PATH ?>/faculty/attendance.php" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold">
         <i class="bi bi-box-arrow-up-right me-1"></i>Manage Attendance
     </a>
 </div>
@@ -776,7 +791,7 @@ if ($session) {
                         <button class="btn btn-sm btn-outline-warning py-1 px-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#switchDeckModal" title="Switch to another uploaded deck">
                             <i class="bi bi-arrow-repeat me-1"></i>Switch
                         </button>
-                        <a id="btn-open-doc-tab" href="/edu/<?= htmlspecialchars($session['file_path'] ?? '') ?>" target="_blank" class="btn btn-sm btn-link text-white-50 p-0 text-decoration-none" title="Open Document in New Tab" style="display: <?= !empty($session['file_path']) ? 'inline-block' : 'none' ?>;">
+                        <a id="btn-open-doc-tab" href="/<?= htmlspecialchars($session['file_path'] ?? '') ?>" target="_blank" class="btn btn-sm btn-link text-white-50 p-0 text-decoration-none" title="Open Document in New Tab" style="display: <?= !empty($session['file_path']) ? 'inline-block' : 'none' ?>;">
                             <i class="bi bi-box-arrow-up-right"></i>
                         </a>
                         <button class="btn btn-sm btn-link text-white-50 p-0 text-decoration-none" onclick="window.facultyClassroom.toggleZoom('out')" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
@@ -1265,7 +1280,7 @@ if ($session) {
     </div>
 </div>
 
-<script src="/edu/assets/js/faculty-classroom.js?v=<?= time() ?>"></script>
+<script src="<?= APP_BASE_PATH ?>/assets/js/faculty-classroom.js?v=<?= time() ?>"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     window.facultyClassroom = new FacultyInteractiveClassroom(
@@ -1306,7 +1321,7 @@ async function handleLiveDeckUpload(e) {
 
     const formData = new FormData(form);
     try {
-        const res = await EduSync.api('/edu/api/presentation/upload.php', 'POST', formData);
+        const res = await EduSync.api('/api/presentation/upload.php', 'POST', formData);
         if (res.success && res.data && res.data.presentation_id) {
             EduSync.toast('File uploaded! Switching live deck now...', 'success');
             await window.facultyClassroom.switchDeck(res.data.presentation_id);
@@ -1351,7 +1366,7 @@ function handleCreatePollSubmit() {
 }
 
 function handleChatToggle(enabled) {
-    EduSync.api('/edu/api/classroom/permission.php', 'POST', {
+    EduSync.api('/api/classroom/permission.php', 'POST', {
         session_id: <?= (int)$session['id'] ?>,
         action: 'chat',
         value: enabled
@@ -1360,7 +1375,7 @@ function handleChatToggle(enabled) {
 }
 
 async function toggleStudentSlideControl(enabled) {
-    const res = await EduSync.api('/edu/api/classroom/permission.php', 'POST', {
+    const res = await EduSync.api('/api/classroom/permission.php', 'POST', {
         session_id: <?= (int)($session['id'] ?? 0) ?>,
         action: 'student_slide_control',
         value: enabled
@@ -1374,7 +1389,7 @@ async function updateLiveReentryPolicy() {
     const limit = parseInt(document.getElementById('reentry-max-violations-select')?.value || '3', 10);
     const allow = !!document.getElementById('allow-reentry-toggle')?.checked;
     try {
-        const res = await EduSync.api('/edu/api/classroom/reentry-policy.php', 'POST', {
+        const res = await EduSync.api('/api/classroom/reentry-policy.php', 'POST', {
             session_id: <?= (int)($session['id'] ?? 0) ?>,
             reentry_max_violations: limit,
             allow_student_reentry: allow
@@ -1392,7 +1407,7 @@ async function loadLiveSessionApprovals() {
     if (!listEl || !sid) return;
 
     try {
-        const res = await EduSync.api(`/edu/api/classroom/monitoring.php?session_id=${sid}&request_status=PENDING`);
+        const res = await EduSync.api(`/api/classroom/monitoring.php?session_id=${sid}&request_status=PENDING`);
         if (!res.success || !res.data) return;
         const pending = res.data.entry_requests || [];
         if (badgeEl) {
@@ -1428,7 +1443,7 @@ async function reviewLiveRequest(requestId, action) {
         if (input === null) return;
         reason = input.trim();
     }
-    const url = action === 'approve' ? '/edu/api/classroom/approve-request.php' : '/edu/api/classroom/reject-request.php';
+    const url = action === 'approve' ? '/api/classroom/approve-request.php' : '/api/classroom/reject-request.php';
     const res = await EduSync.api(url, 'POST', { request_id: requestId, reason });
     if (res.success) {
         EduSync.toast(res.message || 'Updated request.', action === 'approve' ? 'success' : 'warning');
@@ -1449,7 +1464,7 @@ async function handleResourceUpload(e) {
     const formData = new FormData(form);
 
     try {
-        const res = await EduSync.api('/edu/api/classroom/resources.php', 'POST', formData);
+        const res = await EduSync.api('/api/classroom/resources.php', 'POST', formData);
         if (res.success) {
             EduSync.toast('Resource uploaded and shared with students!', 'success');
             form.reset();
@@ -1620,7 +1635,7 @@ async function loadLiveClassroomMonitoring() {
     if (reqStatusFilter) params.set('request_status', reqStatusFilter);
 
     try {
-        const res = await EduSync.api(`/edu/api/classroom/monitoring.php?${params.toString()}`);
+        const res = await EduSync.api(`/api/classroom/monitoring.php?${params.toString()}`);
         if (!res.success || !res.data) {
             if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">Unable to load monitoring records.</td></tr>`;
             return;
@@ -1794,7 +1809,7 @@ async function handleReviewRequest(requestId, action) {
         if (input === null) return;
         reason = input.trim();
     }
-    const endpoint = action === 'approve' ? '/edu/api/classroom/approve-request.php' : '/edu/api/classroom/reject-request.php';
+    const endpoint = action === 'approve' ? '/api/classroom/approve-request.php' : '/api/classroom/reject-request.php';
     try {
         const res = await EduSync.api(endpoint, 'POST', { request_id: requestId, reason: reason });
         if (res.success) {
@@ -1870,7 +1885,7 @@ async function loadLiveAttendanceSummary(sessionId) {
     if (!sec || !tbody || !sessionId) return;
     sec.classList.remove('d-none');
     try {
-        const res = await EduSync.api(`/edu/api/classroom/attendance-summary.php?session_id=${sessionId}`);
+        const res = await EduSync.api(`/api/classroom/attendance-summary.php?session_id=${sessionId}`);
         if (!res.success || !res.data) {
             tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3 text-danger">Unable to load attendance summary.</td></tr>';
             return;
@@ -1941,7 +1956,7 @@ async function loadLiveAttendanceSummary(sessionId) {
 async function reviewLiveAttendance(sessionId, studentId, decision) {
     const reason = prompt(`Enter audit reason for marking student ${decision}:`);
     if (reason === null || !reason.trim()) return;
-    const res = await EduSync.api('/edu/api/classroom/review-attendance.php', 'POST', {
+    const res = await EduSync.api('/api/classroom/review-attendance.php', 'POST', {
         session_id: sessionId,
         student_id: studentId,
         decision: decision,
@@ -1965,10 +1980,10 @@ async function reviewLiveAttendance(sessionId, studentId, decision) {
         </div>
         <?php if (!empty($session['id'])): ?>
             <div class="d-flex flex-wrap gap-2">
-                <a href="/edu/api/classroom/export-report.php?session_id=<?= (int)$session['id'] ?>&format=csv" class="btn btn-sm btn-outline-success">
+                <a href="/api/classroom/export-report.php?session_id=<?= (int)$session['id'] ?>&format=csv" class="btn btn-sm btn-outline-success">
                     <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
                 </a>
-                <a href="/edu/api/classroom/export-report.php?session_id=<?= (int)$session['id'] ?>&format=pdf" target="_blank" class="btn btn-sm btn-outline-danger">
+                <a href="/api/classroom/export-report.php?session_id=<?= (int)$session['id'] ?>&format=pdf" target="_blank" class="btn btn-sm btn-outline-danger">
                     <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
                 </a>
                 <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadLiveAttendanceSummary(<?= (int)$session['id'] ?>)">
@@ -2063,7 +2078,7 @@ let currentLiveAttFilter = 'all';
 
 async function regenerateLivePin(sessionId) {
     if (!confirm('Regenerate the 6-digit Join PIN? This only works if no student has requested entry or joined yet.')) return;
-    const res = await EduSync.api('/edu/api/classroom/regenerate-pin.php', 'POST', { session_id: sessionId });
+    const res = await EduSync.api('/api/classroom/regenerate-pin.php', 'POST', { session_id: sessionId });
     if (res.success && res.data && res.data.session_code) {
         const el = document.getElementById('session-code-display');
         if (el) el.textContent = res.data.session_code;
@@ -2092,7 +2107,7 @@ async function loadRealtimeLiveAttendance(sessionId) {
     const tbody = document.getElementById('liveAttDashboardBody');
     if (!tbody) return;
     try {
-        const res = await EduSync.api(`/edu/api/classroom/live-attendance.php?session_id=${sessionId}&filter=${encodeURIComponent(currentLiveAttFilter)}`);
+        const res = await EduSync.api(`/api/classroom/live-attendance.php?session_id=${sessionId}&filter=${encodeURIComponent(currentLiveAttFilter)}`);
         if (!res.success || !res.data) return;
         const students = res.data.students || [];
         if (students.length === 0) {
@@ -2123,7 +2138,7 @@ async function loadNextPeriodOrDailySummary() {
     const body = document.getElementById('nextPeriodOrDailySummaryBody');
     if (!card || !body) return;
     try {
-        const res = await EduSync.api('/edu/api/classroom/next-period.php');
+        const res = await EduSync.api('/api/classroom/next-period.php');
         if (!res.success || !res.data) return;
         card.classList.remove('d-none');
         if (res.data.has_next_period && res.data.next_period) {
@@ -2138,7 +2153,7 @@ async function loadNextPeriodOrDailySummary() {
                             &bull; Room: ${lcEscape(np.classroom_name || np.room_number)} &bull; Staff: ${lcEscape(np.staff_name)}
                         </div>
                     </div>
-                    <a href="/edu/faculty/start-classroom.php?timetable_id=${np.id}" class="btn btn-primary fw-semibold text-nowrap">
+                    <a href="<?= APP_BASE_PATH ?>/faculty/start-classroom.php?timetable_id=${np.id}" class="btn btn-primary fw-semibold text-nowrap">
                         <i class="bi bi-terminal me-1"></i>Open Next Class Command Console
                     </a>
                 </div>

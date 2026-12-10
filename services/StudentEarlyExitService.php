@@ -329,7 +329,7 @@ class StudentEarlyExitService
                 "{$stuRow['name']} ({$stuRow['register_number']}) requested a 4-digit early logout authorization PIN.",
                 'warning',
                 'MENTOR_EARLY_EXIT_REQUEST',
-                '/edu/faculty/mentor.php'
+                '/faculty/mentor.php'
             );
         } catch (Throwable $e) {}
 
@@ -503,7 +503,7 @@ class StudentEarlyExitService
                     'Your mentor sent a 4-digit early logout authorization PIN in your private messages.',
                     'info',
                     'EARLY_EXIT_PIN_SENT',
-                    '/edu/student/dashboard.php'
+                    '/student/dashboard.php'
                 );
             }
         } catch (Throwable $e) {}

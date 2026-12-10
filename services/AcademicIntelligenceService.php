@@ -1737,7 +1737,7 @@ class AcademicIntelligenceService {
                 "Your instructor has recorded an academic support action: {$actionType}.",
                 'academic',
                 'normal',
-                '/edu/student/performance.php'
+                '/student/performance.php'
             );
         }
 

@@ -41,7 +41,7 @@ $initialType = $_GET['type'] ?? 'subject_class';
         <p class="text-muted small mb-0">Class performance registers, attendance shortages, assignment compliance, and early warning follow-ups.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="/edu/faculty/dashboard.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= APP_BASE_PATH ?>/faculty/dashboard.php" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-grid-1x2 me-1"></i>Faculty Dashboard
         </a>
         <button class="btn btn-outline-dark btn-sm" onclick="window.print()">
@@ -188,7 +188,7 @@ function exportCurrentReportCSV() {
         student_id: document.getElementById('filterStudent').value,
         subject_id: document.getElementById('filterSubject').value
     });
-    window.location.href = `/edu/api/academic/export.php?${q.toString()}`;
+    window.location.href = (window.APP_BASE || '') + `/api/academic/export.php?${q.toString()}`;
 }
 
 async function loadSelectedReport() {
@@ -202,7 +202,7 @@ async function loadSelectedReport() {
     });
 
     try {
-        const res = await EduSync.api(`/edu/api/academic/reports.php?${q.toString()}`);
+        const res = await EduSync.api(`/api/academic/reports.php?${q.toString()}`);
         if (!res.success || !res.data) {
             container.innerHTML = `<div class="alert alert-danger">${res.message || 'Error generating report'}</div>`;
             return;
